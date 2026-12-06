@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data: blob:">
+<title>L 東京喰種 狙い目チェッカー</title>
+<style>
+:root{color-scheme:light;--ink:#23272a;--sub:#515a5c;--green:#226356;--green-dark:#11493e;--line:#d9e2dc;--canvas:#f2f5f0;--card:#fff;--amber:#79501d;--soft:#e7f4ed;--sand:#faf0dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.64 system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Meiryo",sans-serif}
+main{max-width:1232px;margin:auto;padding:36px clamp(14px,3vw,40px) 52px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.65rem,4vw,2.8rem);line-height:1.19;letter-spacing:-.045em}
+h2{font-size:1.25rem;line-height:1.35}
+h3{font-size:1rem}
+a{color:var(--green-dark);text-underline-offset:3px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.store{margin-top:9px;color:var(--sub);font-weight:650}
+.nav,.toolbar,.buttons,.links{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.nav a{font-size:.88rem}
+.overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.stat,.card{border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.stat{padding:12px 17px;min-width:0}
+.stat-label{color:var(--sub);font-size:.83rem}
+.stat strong{display:block;font-size:clamp(1.15rem,3vw,1.8rem);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
+.card{padding:clamp(13px,2vw,21px);margin-bottom:13px}
+.mainbar{display:flex;align-items:flex-start;gap:14px;justify-content:space-between;margin-bottom:12px}
+.mainbar p,.help,.muted{color:var(--sub);font-size:.86rem}
+.toolbar{margin-bottom:12px}
+.toolbar label{display:flex;align-items:center;gap:7px;font-size:.86rem}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #9caea3;border-radius:8px;background:#fff}
+button,select,input{min-height:40px;padding:5px 10px}
+textarea{padding:9px 11px;min-height:73px;width:100%;resize:vertical}
+button{cursor:pointer;font-weight:650}
+button:hover{border-color:var(--green);background:var(--soft)}
+button.primary{background:var(--green-dark);border-color:var(--green-dark);color:#fff}
+button.primary:hover{background:#226356}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,textarea:focus-visible,.scroll:focus-visible{outline:3px solid #2e866f;outline-offset:2px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:680px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#edf2ec;color:#41514a;font-size:.8rem;white-space:nowrap}
+td{font-size:.9rem}
+tr:last-child td{border-bottom:0}
+tr.active td{background:#f2faf5}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.reason{min-width:205px}
+.num-button{min-height:34px;min-width:49px;padding:1px 8px;color:var(--green-dark)}
+.plus{color:#226356}.minus{color:#9a3733}
+.pill{display:inline-block;border-radius:7px;padding:3px 7px;white-space:nowrap;font-size:.78rem;font-weight:700;background:#edf1ef;color:#495450}
+.pill.match{background:var(--soft);color:var(--green-dark)}
+.pill.check{background:var(--sand);color:var(--amber)}
+.notice{margin-bottom:12px;padding:9px 12px;background:var(--sand);color:#5d421f;border-radius:8px;font-size:.88rem}
+.editor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.field{display:grid;align-content:start;gap:4px;font-size:.85rem;font-weight:650;min-width:0}
+.field input,.field select{width:100%;min-width:0}
+.field .help{font-weight:400}
+.toolbar,.buttons,.links{margin-top:10px}
+.buttons button{font-size:.83rem}
+.timeline{margin:12px 0}
+.timeline .buttons{margin:5px 0 8px;gap:5px}
+.timeline .buttons button{padding:3px 7px;min-height:33px}
+.dmm-section{background:#f7faf8;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:13px}
+.dmm-section summary{font-size:.94rem}
+.dmm-section table{min-width:390px}
+.dmm-section input[type=checkbox]{min-height:auto;margin-right:5px;vertical-align:middle}
+.dmm-section .buttons{margin-bottom:8px}
+.dmm-drop{border:1px dashed #6c9080;border-radius:9px;padding:10px 12px;background:#fff;color:var(--green-dark);font-size:.88rem}
+.dmm-drop:focus-visible,.dmm-drop.dragover{outline:2px solid var(--green);outline-offset:2px;background:var(--soft)}
+.dmm-groups{display:grid;gap:6px;margin:8px 0 12px}
+.dmm-group{background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.dmm-group button{font-size:.83rem;min-height:35px}
+.output{background:#edf3ee;border-radius:8px;padding:9px 12px;margin:9px 0;font-size:.89rem}
+.message{margin-top:8px;font-size:.88rem;color:var(--green-dark)}
+.error{color:#9a2626;font-weight:650}
+summary{cursor:pointer;font-weight:700;font-size:1rem}
+details[open] summary{margin-bottom:9px}
+details p + p{margin-top:8px}
+.rule-list{padding-left:22px;margin:8px 0}
+.rule-list li{margin-bottom:7px}
+code{font-size:.9em;background:#edf2ec;border-radius:4px;padding:1px 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.number{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:#fbfdfb;min-width:0}
+.number .label{color:var(--sub);font-size:.8rem;font-weight:650}
+.number strong{display:block;font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.number .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:.75rem;font-weight:700;background:#edf1ef;color:#495450;margin-left:4px;vertical-align:middle}
+.number .badge.sure{background:var(--soft);color:var(--green-dark)}
+.number .badge.near{background:#e3eefb;color:#1f4e86}
+.number .badge.guess{background:var(--sand);color:var(--amber)}
+.number p{font-size:.82rem;color:var(--sub);margin-top:4px}
+.number p.check{color:#5d421f}
+.numbers-note{font-size:.85rem;color:var(--sub)}
+.ledger{margin:4px 0 10px;font-size:.86rem}
+.ledger ol{margin:6px 0 0;padding-left:20px}
+.ledger li{margin:2px 0}
+.dmm-past{display:grid;gap:6px;margin:10px 0}
+.dmm-past .dmm-group{font-size:.86rem}
+@media(max-width:720px){main{padding-top:24px}.mainbar{display:block}.mainbar button{margin-top:8px}.stat{padding:8px}.stat-label{font-size:.73rem}.editor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.numbers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>L 東京喰種 狙い目チェッカー</h1><p class="store">台データオンラインのスクショから、穢れ・CZスルー・現在のゲーム数を数えます</p></div>
+</header>
+<p class="notice">非公式のツールです。メーカー・ホール・DMMとは関係ありません。数字には推定が含まれます。スクショはこの端末の中で読み取り、どこにも送りません。入力した記録はこのブラウザの中だけに保存されます。</p>
+
+
+<section class="overview" aria-label="判定の概要">
+  <div class="stat"><span class="stat-label">日別実績の掲載台</span><strong id="listed"></strong></div>
+  <div class="stat"><span class="stat-label" id="hit-label">条件一致</span><strong id="hits"></strong></div>
+  <div class="stat"><span class="stat-label">判定日の観測</span><strong id="seen"></strong></div>
+</section>
+
+<section class="card" aria-labelledby="board-title">
+  <div class="mainbar">
+    <div><h2 id="board-title">台番号別の判定</h2><p id="public-meta"></p></div>
+    <button id="demo" type="button" aria-pressed="false">架空の履歴で試す</button>
+  </div>
+  <p class="notice" id="demo-note" hidden>デモ表示中。時刻・空き状況・CZ／AT履歴は架空です。</p>
+  <p class="notice" id="missing"></p>
+  <div class="toolbar">
+    <label>判定日（日本時間）<input type="date" id="judge-date" required></label>
+    <label>表示する日別実績<select id="public-date"></select></label>
+    <button id="jump-dmm" type="button">DMMスクショを読み取る</button>
+    <button id="add" type="button">未掲載の台を入力</button>
+  </div>
+  <div class="scroll" tabindex="0" role="region" aria-label="台別一覧。横にスクロールできます">
+    <table>
+      <thead><tr><th>台番</th><th class="n">日別G</th><th class="n">日別差枚</th><th class="n">CZスルー</th><th class="n">穢れ（pt相当）</th><th class="n">現在G</th><th>判定</th><th>根拠</th></tr></thead>
+      <tbody id="machines"></tbody>
+    </table>
+  </div>
+  <p class="help" style="margin-top:9px">台番号を選ぶと履歴を入力できます。日別G・差枚は照合用です。日別G・差枚は「日別表を取り込む」から入れた分だけ表示します。</p>
+</section>
+
+<section class="card" id="editor" aria-labelledby="editor-title">
+<h2 id="editor-title">台の観測を入力</h2>
+<p class="help">台データまたは店頭で確認した値を入力します。分からない項目は空欄のままで使えます。</p>
+<div class="numbers" id="numbers" aria-live="polite"></div>
+<details class="ledger" id="ledger" hidden><summary>数え方の内訳（起点から時刻順）</summary><ol id="ledger-list"></ol></details>
+<form id="observation">
+  <div class="editor-grid">
+    <label class="field">台番号<input id="machine" type="number" min="1" max="99999" required></label>
+    <label class="field">観測時刻（日本時間）<input id="time" type="time" required></label>
+    <label class="field">貸出区分<select id="rate"><option value="">未確認</option><option value="46">46枚／1,000円</option><option value="184">184枚／1,000円</option></select></label>
+    <label class="field">台の状態<select id="play"><option value="">未確認</option><option value="open">通常時・空き確認済み</option><option value="busy">遊技中・確保済み</option><option value="active">AT／CZ中</option></select></label>
+    <label class="field">液晶右下のCZ間G<input id="cz-liquid" type="number" min="0" max="9999" inputmode="numeric"></label>
+    <label class="field">カウンターのCZ間実G<input id="cz-real" type="number" min="0" max="9999" inputmode="numeric"></label>
+    <label class="field">メニューのAT間実G<input id="at-real" type="number" min="0" max="9999" inputmode="numeric"></label>
+    <label class="field">有利区間の差枚<input id="section-diff" type="number" min="-99999" max="99999" inputmode="numeric"><span class="help">起点が確認できる場合のみ</span></label>
+    <label class="field">喰ポイント示唆<select id="hint"><option value="">未確認</option><option value="middle">中を確認</option><option value="large">大を確認</option></select></label>
+    <label class="field">直近のCZ・前兆の示唆<select id="zone"><option value="">未確認／該当なし</option><option value="strong">次回天国の示唆を確認</option><option value="weak">100Gゾーンを否定する示唆</option></select></label>
+  </div>
+  <details class="dmm-section" id="dmm-details">
+    <summary>DMMぱちタウンの大当たり履歴</summary>
+    <p class="help">台番号・現在スタートの画面と、前後で当たり行が重なる履歴画面を追加してください。</p>
+    <div class="buttons"><button type="button" id="read-dmm">スクショを追加（複数可）</button><button type="button" id="paste-dmm" hidden>コピーしたスクショを追加</button></div>
+    <div class="dmm-drop" id="dmm-drop" role="group" aria-label="スクショ画像のドロップと貼り付け" tabindex="0" hidden>ここに複数の画像をドロップできます。画像をコピーした場合は、ここにフォーカスして ⌘V。</div>
+    <p class="help" id="dmm-availability"></p>
+    <p class="message" id="dmm-queue-status" role="status"></p>
+    <div class="dmm-groups" id="dmm-groups"></div>
+    <button type="button" id="clear-dmm" hidden>取り込み待ちの画像をクリア</button>
+    <label class="field" for="dmm-text" style="margin-top:10px">反映済みの履歴（新しい順。各行は 当たり番号・スタート・出玉・種別・時刻）</label>
+    <textarea id="dmm-text" rows="3" placeholder="21  0  211  BB  17:41"></textarea>
+    <input type="hidden" id="dmm-gap">
+    <label class="help" style="display:block"><input type="checkbox" id="dmm-latest">最新の当たりまで揃っている（BB・RBの合計と一致、または画面で確認）</label>
+    <label class="help" style="display:block"><input type="checkbox" id="dmm-complete">その日の最初の当たりから揃っている</label>
+    <div class="editor-grid">
+      <label class="field">現在のスタート回数<input id="dmm-current" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="field">前日最終スタート<input id="dmm-prev-final" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="field">台データの更新時刻<input id="dmm-time" type="time"></label>
+      <label class="field">前日からの設定変更<select id="dmm-boundary"><option value="">不明</option><option value="kept">据え置き（変更なし）を確認</option><option value="reset">設定変更を確認</option></select></label>
+    </div>
+    <p class="help">DMMの表は左右の矢印で前の日に切り替えられます。前の日の履歴も読み取ると、その日の分として保存し、日をまたいで数えます。</p>
+    <div class="dmm-past" id="dmm-past"></div>
+    <p class="message" id="dmm-message" role="status"></p>
+    <p id="dmm-summary" class="output" aria-live="polite"></p>
+    <div class="scroll" id="dmm-table-wrap" role="region" aria-label="読み取ったDMMの履歴" tabindex="0" hidden>
+      <table><thead><tr><th>当たり番号</th><th>スタート</th><th>出玉</th><th>種別</th><th>時刻</th></tr></thead><tbody id="dmm-table"></tbody></table>
+    </div>
+  </details>
+  <div class="timeline">
+    <label class="field" for="events">当たり履歴・区切り</label>
+    <div class="buttons" id="event-buttons" aria-label="履歴に追加"></div>
+    <textarea id="events" rows="3" placeholder="例　設定変更 → CZ失敗 → AT駆け抜け → CZ失敗"></textarea>
+    <p class="help">区切りは改行・空白・矢印。ATは初当たりから終了までをまとめて1つ入力。初回信号が100枚以下で解放の有無が不明なら、AT結果の直前に「初回70枚」などを入力できます。</p>
+  </div>
+  <div class="output" id="preview" aria-live="polite"></div>
+  <div class="buttons"><button class="primary" type="submit" id="save">判定を保存</button><button type="button" id="now">時刻を現在にする</button></div>
+  <p class="message" id="saved" role="status"></p>
+</form>
+</section>
+
+<details class="card" id="import-panel">
+<summary>アナスロ・みんレポ等の日別表を取り込む</summary>
+<p class="help">この店の日別表から、ヘッダー行と台データをコピーしてください。タブ区切りまたはCSVに対応し、機種名列があれば東京喰種だけを読み込みます。機種名列なしの場合は東京喰種の表だけを貼り付けてください。</p>
+<form id="import">
+  <div class="editor-grid">
+    <label class="field">集計日<input type="date" id="import-date" required></label>
+    <label class="field">出典名またはページURL<input id="import-source" required maxlength="240" placeholder="例 アナスロ"></label>
+    <label class="field">貸出区分<select id="import-rate" required><option value="">選択</option><option value="46">46枚／1,000円</option><option value="184">184枚／1,000円</option></select></label>
+  </div>
+  <label class="field" for="paste">コピーした表</label>
+  <textarea id="paste" required placeholder="機種名［タブ］台番号［タブ］G数［タブ］差枚"></textarea>
+  <div class="buttons"><button class="primary" type="submit">日別実績に取り込む</button></div>
+  <p class="message" id="import-status" role="status"></p>
+</form>
+</details>
+
+<details class="card">
+<summary>判定ルールと出典</summary>
+<ul class="rule-list">
+  <li>通常CZ失敗を直近ATまたは確認済み起点から数えます。スルー回数単独の天井は確認されていません。CZ間の液晶Gにはスイカ加算が入るので、カウンターの実G、メニューのAT間実Gと区別します。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/2465/">メーカーのG数加算解説</a>・<a href="https://chonborista.com/slot/spiky/226073/">天井と表示の参考</a></li>
+  <li>喰ポイントの蓄積機会は、確認した設定変更・解放・有利区間切断のあとからCZ失敗とAT駆け抜けを各1回。メーカー上のポイント量は別で、駆け抜けはBITES等を引かず対決1戦目で終わったATです。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/2679/">メーカーの喰ポイント解説</a>・<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/8913/">駆け抜けの定義</a></li>
+  <li>noteは変更後10〜12回、前回AT開始時点9回＋現在3スルー、または大示唆＋5回以上に注目。動画は9〜13回という範囲に加え、その範囲に入る蓄積機会が直近AT開始後に何度あったかを重視します。AT連チャンのあとに新たな失敗が0回の場合は累計だけで拾いません。<a href="https://note.com/patinko_puro/n/ncf34778fbcce">仁科のnote</a>・<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&t=600s">げんぱち 10:00〜</a></li>
+  <li>AT初回信号70枚以下は動画、71〜100枚はnoteの範囲で解放の疑いに使用します。初回信号の枚数なので、ATの総獲得枚数は使いません。疑い・履歴欠け・AT結果不明で蓄積の数え直しを保留し、その後に確認できた区切りから再開します。<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&t=650s">動画 10:50〜</a>・<a href="https://note.com/patinko_puro/n/ncf34778fbcce">仁科のnote</a></li>
+  <li>通常のG数による一次抽出ラインはこのツールの設定です。CZ間は液晶450G以上、または3スルー以上で液晶350Gかつ実G300G以上。AT間は900実G以上、または3スルー以上で700実Gかつ液晶CZ間300G以上。動画は800G付近でも、少スルー・浅いCZ間・蓄積が薄い場合や有利区間差枚がプラスの場合に弱い条件を挙げています。<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&t=332s">動画 5:32〜</a>・<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&t=1428s">動画 23:48〜</a></li>
+  <li>穢れの履歴だけでは要確認です。10〜12回で直近AT後に増加、前回AT開始時点9回＋3スルー、または9〜13回の範囲で直近AT開始後に3機会以上のどれかを満たし、液晶CZ間350GかAT間700実Gも満たした場合に複合条件として表示します。大示唆と5回以上がそろった場合は別条件で表示します。</li>
+  <li>設定変更直後は確認済みの0スルーかつCZ間実G50以上を一次抽出。設定変更後の初回CZを失敗した台は天国示唆が確認できた場合に表示します。有馬失敗後に他の当たりを挟んでいない場合は別表示で、メーカーは最大規定100G濃厚と説明しています。期待値の円換算は店の交換条件を別途要するため表示しません。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/8207/">メーカーの有馬後解説</a>・<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&lc=UgyAVwcn9DcOih8QjIZ4AaABAg">動画の固定コメント・訂正</a></li>
+  <li>機器の資料ではRB信号が通常CZ、BB信号にはAT中の複数の出来事が含まれます。v1.3からは履歴を時刻順に並べ直し、RBを1回のCZ、5G以内に続くBBの連なりを1回のAT、AT終了後30〜35GのBBを引き戻しAT、それ以外の6G以上あとのBBを直撃等のATとして扱います。287番台と別の台の実データでは、AT中のBBの間隔は0〜5G、引き戻しは毎回34Gでした。<a href="https://www.daiichi.net/spdf/spiky/12.pdf">デー太郎の信号資料</a></li>
+  <li>CZの成否は次の行で決めます。次がRB、または6G以上あとのBBなら失敗（確定）。5G以内にBBが続けば成功。最新のCZは、現在スタートが6G以上か、店頭で通常画面を確認できれば失敗で確定し、1〜5Gなら「ほぼ確定」として幅を残します。CZスルーは直近のATのあとのCZ失敗の回数です。</li>
+  <li>BBが1回だけで終わったATを駆け抜け（BITES・特化に入らず1戦目で終了）、2回以上に分かれたATをBITES等ありとみなします。実データでは1回だけのATの出玉が156〜238枚（AT初期約150枚）にまとまることから読んだ判定で、信号の仕様書では未確認です。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/8913/">メーカーの駆け抜けの定義</a></li>
+  <li>穢れは、起点（確認した設定変更、または解放候補のAT）のあとのCZ失敗とAT駆け抜けを各1pt相当として数えます。解放候補は、BBが2回以上に分かれたATの初回BBが70枚以下（強い候補・動画）か100枚以下（弱い候補・note）。起点は最も新しい強い候補か設定変更で、それより新しい弱い候補は「そこが解放なら」の別の値として並べます。メーカーは獲得を「ことがある」とし、量と解放の基準は公表していないため、内部の残量そのものは誰にも分かりません。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/2679/">メーカーの喰ポイント解説</a>・<a href="https://note.com/patinko_puro/n/ncf34778fbcce">noteの履歴の読み方</a>・<a href="https://www.youtube.com/watch?v=ETLA8aCCLqE&t=650s">動画の履歴の読み方</a></li>
+  <li>台データオンラインは当日を含めて8日分の履歴を矢印で切り替えられます。前の日の表を読み取ると、その日の観測として保存し、途切れずに続く日の分だけ日をまたいで数えます。日付の境目は「前日からの設定変更」で、設定変更なら数え直し、不明なら据え置き前提と注記します。設定変更は穢れをリセット、据え置きは引き継ぐとされています。<a href="https://nana-press.com/kaiseki/machine/889/27728/">穢れの解放条件と据え置き</a></li>
+  <li>現在のゲーム数は台データの値です。CZ間＝現在のスタート回数。AT間＝直近ATのあとのCZ前の実G＋CZ消化8G×回数＋前日最終スタート＋現在のスタート回数。液晶右下のCZ間G（天井600G）はスイカ加算で実Gより多く、AT間（天井1200G）はメニュー画面の実Gで確定できます。<a href="https://spiky-crossalpha-trivia.jp/tokyoghoul/2465/">メーカーのG数加算解説</a>・<a href="https://p-town.dmm.com/machines/4742">CZ・ATの仕様</a></li>
+  <li>一覧は同日の新しい空き台観測を条件とし、30分を過ぎた一致は再確認扱いです。手入力の「当たり履歴・区切り」がある場合は、そちらを優先します。台データから出たCZスルーは「確定」のときだけ判定条件に使います。</li>
+</ul>
+<p class="help" style="margin-top:8px">観測と取り込み済みの集計は、このブラウザの中だけに保存します。同じスマホ・同じブラウザで開くと続きから使えます。ホーム画面に追加しておくと消えにくくなります。スクショの読み取りには <a href="https://github.com/naptha/tesseract.js">Tesseract.js</a>（Apache License 2.0）と Tesseract の文字データを使っています。</p>
+
+</details>
+</main>
+
+<script id="build-config" type="text/plain">{"edition": "web"}</script>
+<script id="seed-data" type="text/plain"></script>
+<script id="dmm-sample" type="text/plain"></script>
+<script id="dmm-real-data" type="text/plain"></script>
+<script id="logic">
+const SEED_SOURCE = 'ホールナビ';
+const DAY_MS = 86_400_000;
+const FRESH_MS = 30 * 60_000;
+const TOKENS = ['設定変更', '区間切断', '解放', 'CZ失敗', 'AT駆け抜け', 'AT連チャン', 'AT結果不明', '有馬失敗', '履歴欠け'];
+const TOKENS_SET = new Set(TOKENS);
+const THRESHOLDS = { liquidCZ: 450, liquidCZStreak: 350, realCZStreak: 300, at: 900, atStreak: 700, liquidWithAT: 300, liquidKegare: 350, resetReal: 50 };
+const DEMO_TIME = '16:30';
+
+function jstClock(when = new Date()) {
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone:'Asia/Tokyo', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'
+  }).formatToParts(when);
+  const {year, month, day, hour, minute} = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return {date: [year, month, day].join('-'), time:[hour, minute].join(':')};
+}
+
+function seedRows(data) {
+  const anchor = Date.parse('2026-12-04T00:00:00Z');
+  return data.trim().split('\n').flatMap(line => {
+    const [number, ...cells] = line.trim().split(/\s+/);
+    return cells.map((cell, index) => {
+      const date = new Date(anchor - index * DAY_MS).toISOString().slice(0, 10);
+      const [diff, g] = cell.split(':').map(Number);
+      return {date, machine:Number(number), g, diff, source:SEED_SOURCE, rate:'46'};
+    });
+  });
+}
+
+function parseHistory(input) {
+  return String(input || '').normalize('NFKC').trim().split(/[\s→,、>]+/).filter(Boolean).map(token => {
+    if (TOKENS_SET.has(token)) return {name:token};
+    const signal = /^初回(\d{1,4})枚$/.exec(token);
+    if (signal) return {name:'初回信号', medals:Number(signal[1])};
+    throw new Error('履歴の入力を確認してください。「' + token + '」');
+  });
+}
+
+function parseDmmRows(text) {
+  return String(text || '').normalize('NFKC').trim().split(/\r?\n/).filter(Boolean).map((row, index) => {
+    const parts = row.trim().split(/\s+/);
+    const [number, start, payout, type, time] = parts;
+    const numeric = cell => /^(?:\d{1,5}|—|-)$/.test(cell || '');
+    const validPayout = /^-\d{1,5}$/.test(payout || '') || numeric(payout);
+    if (parts.length !== 5 || ![number,start].every(numeric) || !validPayout || !['BB','RB'].includes(type) ||
+        !/^(?:(?:[01]?\d|2[0-3]):[0-5]\d|—|-)$/.test(time || '')) {
+      throw new Error((index + 1) + '行目を確認してください。例「21 0 211 BB 17:41」。読めない値は「—」を使用できます。');
+    }
+    const cellNumber = cell => /^-?\d+$/.test(cell) ? Number(cell) : null;
+    return {number:cellNumber(number), start:cellNumber(start), payout:cellNumber(payout), type,
+      time:time === '—' || time === '-' ? null : time};
+  });
+}
+
+function dmmHistory(rows) {
+  const lastBB = rows.findIndex(row => row.type === 'BB');
+  const latest = rows[0] || null;
+  const visibleRB = lastBB === -1 ? rows.length : lastBB;
+  const bbNumbers = rows.filter(row => row.type === 'BB' && row.number !== null && row.number > 0);
+  const flaggedGap = bbNumbers.slice(1).some((row,index) => bbNumbers[index].number - row.number !== 1);
+  const toMinutes = time => time.split(':').map(Number).reduce((hour, minute) => hour * 60 + minute);
+  const validTimes = rows.filter(row => row.time).map(row => toMinutes(row.time));
+  const reverseOrder = validTimes.slice(1).some((time,index) => time > validTimes[index]);
+  const small = rows.filter((row,index) => row.type === 'BB' && row.payout !== null && row.payout > 0 &&
+    row.payout <= 100 && rows[index + 1]?.type === 'RB');
+  return {latest, visibleRB, lastBB, flaggedGap, reverseOrder, small};
+}
+
+// v1.3: 観測（＋同じ台の過去日の観測）を、時系列エンジン（timeline.js）に渡す形に変える
+function observationDay(obs) {
+  return {
+    date:obs.date ?? '', rows:parseDmmRows(obs.dmmText), gapFlag:Boolean(obs.dmmGap),
+    boundary:obs.dmmReset ? 'reset' : obs.dmmBoundary || 'unknown',
+    complete:Boolean(obs.dmmComplete || obs.dmmReset),
+    prevFinalStart:obs.dmmPrevFinal ?? null
+  };
+}
+
+function historyTimeline(obs) {
+  const today = observationDay(obs);
+  const past = (obs.pastDays || []).map(observationDay).filter(day => day.rows.length || day.prevFinalStart != null);
+  if (!today.rows.length && !past.length) return null;
+  const latest = obs.dmmLatest ?
+    {currentStart:obs.dmmCurrent ?? null, dataTime:obs.dmmTime || obs.time || null, normalConfirmed:obs.play === 'open'} :
+    {currentStart:null, dataTime:null, normalConfirmed:false};
+  return {...summarizeTimeline(buildTimeline([...past, today], latest), latest), latestVerified:Boolean(obs.dmmLatest)};
+}
+
+function confirmedSkips(timeline) {
+  const skips = timeline?.skips;
+  return skips && skips.certainty === 'confirmed' && !skips.assumesKept && !skips.ongoing ? skips.likely : null;
+}
+
+function predictionDisplay(state, timeline) {
+  const view = timeline ? timelineDisplay(timeline) : null;
+  return {
+    skips:state.skips != null ? state.skips + '回（入力）' : view ? view.skips.value + '（' + view.skips.badge + '）' : '不明',
+    points:state.count != null ? state.count + 'pt相当（入力）' : view ? view.kegare.value + '（' + view.kegare.badge + '）' : '累計不明',
+    games:view && timeline.latestVerified ? view.games.value : '—',
+    view
+  };
+}
+
+function dmmRowsText(rows) {
+  return rows.map(row => ['number','start','payout','type','time'].map(key => row[key] ?? '—').join('\t')).join('\n');
+}
+
+function mergeDmmPair(left, right) {
+  const common = (a,b) => a != null && b != null && a === b;
+  const keys = ['number','start','payout','time'];
+  const same = (a,b) => a.type === b.type &&
+    (a.type === 'BB' ? common(a.number,b.number) && (common(a.time,b.time) || common(a.payout,b.payout)) :
+      common(a.time,b.time) && (common(a.start,b.start) || common(a.payout,b.payout)));
+  for (let shift = 2-right.length; shift <= left.length-2; shift++) {
+    const start = Math.max(0,shift);
+    const end = Math.min(left.length,shift+right.length);
+    let anchors = 0;
+    let conflict = false;
+    for (let i = start; i < end; i++) {
+      const a = left[i], b = right[i-shift];
+      if (same(a,b)) anchors++;
+      if (a.type !== b.type || keys.some(key => a[key] != null && b[key] != null && a[key] !== b[key])) {
+        conflict = true;
+        break;
+      }
+    }
+    if (conflict || anchors < 2) continue;
+    const joined = [];
+    for (let i = Math.min(0,shift); i < Math.max(left.length,shift+right.length); i++) {
+      const a = left[i], b = right[i-shift];
+      joined.push(a && b ? {type:a.type,...Object.fromEntries(keys.map(key => [key,a[key] ?? b[key] ?? null]))} : a ?? b);
+    }
+    return joined;
+  }
+  return null;
+}
+
+function mergeDmmScans(scans) {
+  const groups = [];
+  for (const scan of scans) {
+    if (!scan.rows?.length) continue;
+    let group = {rows:scan.rows, names:[scan.fileName], gap:scan.flaggedGap, machine:scan.machine, date:scan.date};
+    for (let index=0; index<groups.length;) {
+      const existing = groups[index];
+      const contradictory = ['machine','date'].some(key => existing[key] != null && group[key] != null && existing[key] !== group[key]);
+      const rows = contradictory ? null : mergeDmmPair(existing.rows,group.rows);
+      if (!rows) {
+        index++;
+        continue;
+      }
+      const [matched] = groups.splice(index,1);
+      group = {rows,names:[...matched.names,...group.names],gap:matched.gap || group.gap,
+        machine:matched.machine ?? group.machine,date:matched.date ?? group.date};
+      index = 0;
+    }
+    groups.push(group);
+  }
+  return groups;
+}
+
+// v1.3: 履歴表と集計は別々に日付を切り替えられるので、1枚に違う日が写っていたら2件に分ける
+function normalizeScan(scan) {
+  if (scan.error) return [scan];
+  const rowsDate = scan.tableDate ?? scan.date ?? null;
+  const metaDate = scan.summaryDate ?? scan.date ?? null;
+  const hasMeta = scan.bb != null || scan.rb != null || scan.start != null || scan.prevFinalStart != null;
+  if (!scan.rows?.length) return [{...scan, date:metaDate}];
+  if (!hasMeta || rowsDate == null || metaDate == null || rowsDate === metaDate) return [{...scan, date:rowsDate ?? metaDate}];
+  return [
+    {...scan, date:rowsDate, bb:null, rb:null, start:null, prevFinalStart:null},
+    {...scan, rows:[], date:metaDate, fileName:scan.fileName + '（集計）'}
+  ];
+}
+
+function collectDmmScans(previous, incoming) {
+  const entries = new Map();
+  for (const scan of [...previous, ...incoming]) {
+    if (scan.error || !Array.isArray(scan.rows) || (!scan.rows.length && scan.machine == null && scan.start == null)) continue;
+    const key = JSON.stringify([scan.machine,scan.date,scan.time,scan.start,scan.bb,scan.rb,dmmRowsText(scan.rows)]);
+    if (!entries.has(key)) entries.set(key,scan);
+  }
+  return [...entries.values()];
+}
+
+function dmmGroupMetadata(scans, groups, selected) {
+  const matching = scans.filter(scan => {
+    if (scan.machine == null || !scan.date || scan.bb == null || scan.rb == null ||
+        (selected.machine != null && selected.machine !== scan.machine) ||
+        (selected.date && selected.date !== scan.date)) return false;
+    const candidates = groups.filter(group => {
+      const bb = group.rows.filter(row => row.type === 'BB').length;
+      return bb === scan.bb && group.rows.length-bb === scan.rb;
+    });
+    return candidates.length === 1 && candidates[0] === selected;
+  });
+  const identities = new Set(matching.map(scan => scan.date + '/' + scan.machine));
+  if (identities.size !== 1) return null;
+  const view = dmmHistory(selected.rows);
+  if (selected.gap || view.flaggedGap || view.reverseOrder) return null;
+  return matching.sort((a,b) => (b.time || '').localeCompare(a.time || ''))[0];
+}
+
+function prepareDmmHistory(current, selected) {
+  if (!current.length) return {rows:selected,preserveLatest:false,requiresReplacement:false};
+  if (dmmRowsText(current) === dmmRowsText(selected)) {
+    return {rows:current,preserveLatest:true,requiresReplacement:false};
+  }
+  const combined = mergeDmmPair(current,selected);
+  if (!combined) return {rows:selected,preserveLatest:false,requiresReplacement:true};
+  return {rows:combined,preserveLatest:dmmRowsText(combined.slice(0,1)) === dmmRowsText(current.slice(0,1)),requiresReplacement:false};
+}
+
+function historyState(tokens) {
+  const state = {count:null, window:0, skips:null, lastAt:'', atStart:null, anchor:'', resetOpening:false, arima:false, uncertainty:'起点未確認', starts:0};
+  for (const event of tokens) {
+    const {name, medals} = event;
+    if (name === '設定変更' || name === '区間切断' || name === '解放') {
+      Object.assign(state, {
+        count:0, window:0, skips:0, lastAt:'', atStart:null, anchor:name,
+        resetOpening:name === '設定変更', arima:false, uncertainty:'', starts:0
+      });
+      continue;
+    }
+    if (name === '履歴欠け') {
+      Object.assign(state, {count:null, window:0, skips:null, lastAt:'', atStart:null, resetOpening:false, arima:false, uncertainty:'履歴に欠けあり'});
+      continue;
+    }
+    if (name === '初回信号') {
+      if (medals <= 100) {
+        state.count = null;
+        state.window = 0;
+        state.atStart = null;
+        state.uncertainty = medals <= 70 ? '解放疑い（AT初回70枚以下）' : '解放疑い（AT初回71〜100枚）';
+      }
+      Object.assign(state, {skips:0, lastAt:'不明', resetOpening:false, arima:false});
+      continue;
+    }
+    if (name === '有馬失敗') {
+      state.arima = true;
+      state.resetOpening = false;
+      if (state.anchor !== '区間切断' || state.count !== 0) {
+        state.count = null;
+        state.window = 0;
+        state.atStart = null;
+        state.uncertainty = '有馬前後の区切り未確認';
+      }
+      continue;
+    }
+    state.arima = false;
+    if (name === 'CZ失敗') {
+      if (state.skips !== null) state.skips++;
+    } else {
+      state.atStart = state.count;
+      state.window = 0;
+      state.skips = 0;
+      state.lastAt = name === 'AT駆け抜け' ? '駆け抜け' : name === 'AT連チャン' ? '連チャン' : '不明';
+      state.starts++;
+      state.resetOpening = false;
+      if (name === 'AT結果不明') {
+        state.count = null;
+        state.uncertainty = 'AT駆け抜け／解放の判別不可';
+      }
+    }
+    if ((name === 'CZ失敗' || name === 'AT駆け抜け') && state.count !== null) {
+      state.count++;
+      if (state.count >= 9 && state.count <= 13) state.window++;
+    }
+  }
+  return state;
+}
+
+function evaluateObservation(obs) {
+  const state = historyState(parseHistory(obs.events));
+  const {count, atStart, window, lastAt, resetOpening, arima} = state;
+  const {liquid, real, at, sectionDiff, hint, zone} = obs;
+  const t = THRESHOLDS;
+  const matches = [];
+  const notes = [];
+  const rows = parseDmmRows(obs.dmmText);
+  const dmm = dmmHistory(rows);
+  const timeline = historyTimeline(obs);
+  const skips = state.skips ?? confirmedSkips(timeline);
+  const atDeep = at !== null && at >= t.at;
+  const czDeep = liquid !== null && liquid >= t.liquidCZ;
+  const atSupports = at !== null && at >= t.atStreak;
+  const czSupports = liquid !== null && liquid >= t.liquidKegare;
+  const resetFirstCZ = resetOpening && skips === 0;
+
+  if (arima) {
+    if (liquid === null) notes.push('有馬失敗後。現在の液晶Gと、その後の当たりを確認');
+    else if (liquid >= 100) notes.push('有馬失敗後100G域。前兆の消化・当たり履歴を確認');
+    else matches.push('有馬失敗直後');
+    return {state, matches, notes, dmm, timeline};
+  }
+  if (zone === 'strong' && !arima) {
+    if (liquid !== null && liquid < 100) matches.push('次回天国示唆');
+    else notes.push('次回天国示唆。液晶Gと前兆を確認');
+  }
+  if (resetFirstCZ && real !== null && real >= t.resetReal && liquid !== null && liquid < 200) {
+    matches.push('設定変更直後のCZ間');
+  }
+  if (resetOpening && skips === 1 && zone === '') notes.push('設定変更後1スルー。招待状・終了カードを確認');
+  if (zone === 'weak' && liquid !== null && liquid < 150) notes.push('100Gゾーンを否定する示唆あり');
+  if (czDeep && !arima) {
+    matches.push('CZ間の液晶G');
+  } else if (skips !== null && skips >= 3 && czSupports && real !== null && real >= t.realCZStreak) {
+    matches.push('3スルー以上 ＋ CZ間G');
+  }
+  if (atDeep) {
+    matches.push('AT間900実G以上');
+  } else if (atSupports && skips !== null && skips >= 3 && liquid !== null && liquid >= t.liquidWithAT) {
+    matches.push('3スルー以上 ＋ AT間・CZ間G');
+  } else if (atSupports) {
+    notes.push('AT間700〜899G。CZ間・スルーを確認');
+  }
+  if (sectionDiff !== null && sectionDiff > 0 && atSupports && !atDeep) notes.push('現有利区間がプラス');
+  const newSinceAT = skips > 0 || lastAt === '駆け抜け';
+  const noNewAfterAT = lastAt === '連チャン' && skips === 0;
+  const noteWindow = count !== null && count >= 10 && count <= 12 && (newSinceAT || state.starts === 0);
+  const noteExample = atStart === 9 && skips === 3 && count !== null;
+  const videoWindow = count !== null && count >= 9 && count <= 13 && window >= 3;
+  if (noNewAfterAT) {
+    if (count >= 9 || hint) notes.push('AT連チャン後0スルー。新しい蓄積機会を確認');
+  } else if (hint === 'large' && count !== null && count >= 5) {
+    matches.push('喰ポイント大示唆 ＋ 5機会以上');
+  } else if (noteWindow || noteExample || videoWindow) {
+    if (czSupports || atSupports) matches.push(noteExample ? '穢れ候補（前回AT開始時9回＋3スルー）' : '穢れ候補 ＋ CZ間／AT間G');
+    else notes.push('穢れの履歴条件に該当。CZ間・AT間Gを確認');
+  } else if (hint) {
+    notes.push(hint === 'middle' ? '喰ポイント中示唆。累計とG数を確認' : '喰ポイント大示唆。蓄積機会を確認');
+  }
+  if (state.skips === null && skips !== null) notes.push('CZスルー' + skips + '回は台データから確定（最新行・通常画面を確認済み）');
+  // 区切りを手入力していなくても、台データの時系列で起点（解放候補・設定変更）が決まっていれば「起点未確認」とは出さない
+  const anchoredByTimeline = state.uncertainty === '起点未確認' && Boolean(timeline?.kegare.anchor);
+  if (state.uncertainty && !anchoredByTimeline) notes.push(state.uncertainty);
+  if (skips !== null && skips >= 3 && !matches.length) notes.push('3スルー以上。CZ間・AT間Gを確認');
+  if (state.skips === null && timeline) {
+    const view = timelineDisplay(timeline);
+    notes.unshift('台データ: CZスルー' + view.skips.value + '（' + view.skips.badge + '）・穢れ' + view.kegare.value + '（' + view.kegare.badge + '）');
+    if (!timeline.latestVerified) notes.push('最新行まで揃っているか未確認');
+  }
+  if (liquid === null && at === null && !matches.length) notes.push('液晶CZ間G・メニューAT間G未入力');
+
+  return {state, matches, notes, dmm, timeline};
+}
+
+function classify(obs, date, now, isDemo = false) {
+  if (!obs) return {label:'未判定', rank:4, state:{}, matches:[], notes:['台の観測履歴が必要']};
+  const result = evaluateObservation(obs);
+  let label = '条件未一致';
+  let rank = 3;
+  if (obs.play === 'busy' || obs.play === 'active') {
+    label = '遊技中・対象外';
+    rank = 5;
+  } else if (result.matches.length) {
+    const nowJST = jstClock(now);
+    const age = Number(now) - Date.parse(date + 'T' + obs.time + ':00+09:00');
+    if (date < nowJST.date && !isDemo) {
+      label = '過去の条件一致';
+      rank = 1;
+    } else if (obs.play === 'open' && (isDemo || (date === nowJST.date && age >= 0 && age <= FRESH_MS))) {
+      label = '条件一致';
+      rank = 0;
+    } else {
+      label = '現地で再確認';
+      rank = 2;
+      result.notes.unshift('通常時・空き・観測時刻を再確認');
+    }
+  } else if (result.notes.length) {
+    label = '追加確認';
+    rank = 2;
+  }
+  return {...result, label, rank};
+}
+
+function splitCsv(line) {
+  const fields = [];
+  let field = '';
+  let quoted = false;
+  for (let index = 0; index < line.length; index++) {
+    const char = line[index];
+    if (char === '"') {
+      if (quoted && line[index + 1] === '"') {
+        field += '"';
+        index++;
+      } else {
+        quoted = !quoted;
+      }
+    } else if (char === ',' && !quoted) {
+      fields.push(field);
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+  if (quoted) throw new Error('CSVの引用符が閉じていません');
+  return [...fields, field];
+}
+
+function parseSummary(text, date, source, rate) {
+  const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/).filter(line => line.trim() !== '');
+  const isTsv = lines[0]?.includes('\t');
+  const split = line => isTsv ? line.split('\t') : splitCsv(line);
+  const normalize = value => (value || '').normalize('NFKC').replace(/\s/g, '').toUpperCase();
+  const header = split(lines.shift() || '').map(normalize);
+  const locate = values => header.findIndex(name => values.includes(name));
+  const machineColumn = locate(['台番', '台番号', '台']);
+  const gColumn = locate(['G数', '回転数', 'ゲーム数', '総G数']);
+  const diffColumn = locate(['差枚', '差枚数', '差枚(枚)']);
+  const modelColumn = locate(['機種', '機種名']);
+  const bbColumn = locate(['BB']);
+  const rbColumn = locate(['RB']);
+  if ([machineColumn, gColumn, diffColumn].some(index => index < 0)) {
+    throw new Error('表の先頭に「台番号」「G数」「差枚」の列名を含めてください');
+  }
+  const records = new Map();
+  const getNumber = (line, column, unit = '') => {
+    const value = normalize(line[column]).replace(/,/g, '').replace(/−/g, '-').replace(new RegExp(unit + '$'), '');
+    return /^[+-]?\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null;
+  };
+  for (const [index, row] of lines.entries()) {
+    const line = split(row);
+    if (modelColumn >= 0 && !/^(L|スマスロ)?東京喰種(トーキョーグール)?$/.test(normalize(line[modelColumn]))) continue;
+    if (/^(平均|合計|全台平均|全台合計)$/.test(normalize(line[machineColumn]))) continue;
+    const machine = getNumber(line, machineColumn, '番(?:台)?');
+    const g = getNumber(line, gColumn, 'G');
+    const diff = getNumber(line, diffColumn, '枚');
+    if (!machine || machine < 1 || machine > 99999 || (g === null && diff === null) || g < 0) {
+      throw new Error('データ行 ' + (index + 2) + ' の台番号・G数・差枚を確認してください');
+    }
+    const bb = bbColumn < 0 ? null : getNumber(line, bbColumn, '回');
+    const rb = rbColumn < 0 ? null : getNumber(line, rbColumn, '回');
+    if (records.has(machine)) throw new Error(machine + '番台が表の中に複数あります');
+    records.set(machine, {date, machine, g, diff, source, rate, bb, rb});
+  }
+  if (!records.size) throw new Error('取り込める東京喰種のデータ行がありません');
+  return [...records.values()];
+}
+// v1.3: 台データの当たり履歴を時系列の出来事（CZ・AT・日付の区切り）に組み直し、
+// 穢れの蓄積機会・CZスルー・現在のゲーム数を、確定／ほぼ確定／推定に分けて出す。
+// 判定の前提（実データから読んだ並び方）は TIMELINE_RULES にまとめ、他では数値を直書きしない。
+const TIMELINE_RULES = Object.freeze({
+  chainMaxG: 5,          // AT中のBB同士の間隔。287番台・別履歴とも0〜5G
+  czToAtMaxG: 5,         // CZ（RB）成功からAT（BB）までの間隔。実データでは0〜1G
+  pullbackMinG: 30,      // AT終了後の引き戻し当選。実データでは毎回34G
+  pullbackMaxG: 35,
+  releaseStrongMax: 70,  // 動画: AT初回信号70枚以下を解放の目安
+  releaseWeakMax: 100,   // note: AT初回信号100枚以下を解放の目安
+  czGames: 8,            // CZ（レミニセンス／大喰いの利世）の消化ゲーム数
+  maxAlternatives: 2
+});
+const ZERO_CONTRIBUTION = Object.freeze({min:0, max:0, likely:0, sure:true});
+
+function lastIndexWhere(list, predicate, from = list.length - 1) {
+  for (let index = from; index >= 0; index--) if (predicate(list[index], index)) return index;
+  return -1;
+}
+
+function dayCondition(day) {
+  const view = dmmHistory(day.rows);
+  if (day.gapFlag || view.flaggedGap || view.reverseOrder) return 'invalid';
+  const oldestBB = [...day.rows].reverse().find(row => row.type === 'BB' && row.number != null);
+  // BBの番号は毎日1から始まるので、最も古いBBが2以上なら、その日の最初の当たりは写っていない
+  return day.complete && !(oldestBB && oldestBB.number > 1) ? null : 'unverified-start';
+}
+
+function atOrigin(previous, row) {
+  const R = TIMELINE_RULES;
+  if (!previous) return row.start != null && row.start > R.czToAtMaxG ? 'direct' : 'unknown';
+  if (previous.type === 'RB') return row.start == null || row.start <= R.czToAtMaxG ? 'cz' : 'direct';
+  if (row.start != null && row.start >= R.pullbackMinG && row.start <= R.pullbackMaxG) return 'pullback';
+  return 'direct';
+}
+
+function dayRowEvents(day, partialStart) {
+  const rows = [...day.rows].reverse();
+  const segment = row => ({time:row.time, payout:row.payout, startG:row.start});
+  return rows.reduce((events, row, index) => {
+    const previous = rows[index - 1];
+    if (row.type === 'RB') return [...events, {kind:'cz', date:day.date, time:row.time, startG:row.start, payout:row.payout}];
+    const last = events[events.length - 1];
+    const continues = previous?.type === 'BB' && last?.kind === 'at' && (row.start == null || row.start <= TIMELINE_RULES.chainMaxG);
+    if (continues) return [...events.slice(0, -1), {...last, segments:[...last.segments, segment(row)]}];
+    const partial = index === 0 && partialStart && (row.start == null || row.start <= TIMELINE_RULES.chainMaxG);
+    return [...events, {kind:'at', date:day.date, time:row.time, startG:row.start, origin:atOrigin(previous, row),
+      partial, segments:[segment(row)]}];
+  }, []);
+}
+
+function rawTimeline(days) {
+  return days.flatMap((day, index) => {
+    const boundary = {kind:'boundary', date:day.date, boundary:day.boundary || 'unknown', first:index === 0,
+      prevFinalStart:day.prevFinalStart ?? null};
+    const condition = dayCondition(day);
+    if (condition === 'invalid') return [boundary, {kind:'gap', date:day.date, reason:'invalid'}];
+    const gap = condition ? [{kind:'gap', date:day.date, reason:condition}] : [];
+    return [boundary, ...gap, ...dayRowEvents(day, Boolean(condition))];
+  });
+}
+
+// 直後の出来事から結果が決まらないとき（最新行・日付の最後）の扱い
+function endedAfter(next, latest, maxG) {
+  if (!next) return latest.normalConfirmed || (latest.currentStart != null && latest.currentStart > maxG) ? 'ended' :
+    latest.currentStart != null && latest.currentStart >= 1 ? 'likely' : 'open';
+  if (next.kind === 'boundary' && !next.first) return next.prevFinalStart != null && next.prevFinalStart > maxG ? 'ended' : 'open';
+  return 'ended';
+}
+
+function resolveCz(event, next, latest) {
+  if (next?.kind === 'at' && next.origin === 'cz') return {...event, result:'success', certainty:'confirmed'};
+  if (next?.kind === 'cz' || next?.kind === 'at') return {...event, result:'fail', certainty:'confirmed'};
+  const state = endedAfter(next, latest, TIMELINE_RULES.czToAtMaxG);
+  if (state === 'ended') return {...event, result:'fail', certainty:'confirmed'};
+  return {...event, result:next ? 'unknown' : 'pending', certainty:state};
+}
+
+function resolveAt(event, next, latest) {
+  const R = TIMELINE_RULES;
+  const firstPayout = event.partial ? null : event.segments[0].payout;
+  const total = event.segments.reduce((sum, part) => sum + (part.payout ?? 0), 0);
+  const state = endedAfter(next, latest, R.chainMaxG);
+  const ongoing = !next && state !== 'ended';
+  const multiple = event.segments.length >= 2;
+  const result = multiple ? 'bites' : event.partial ? 'unknown' : state === 'ended' ? 'kakenuke' : next ? 'unknown' : 'pending';
+  const release = !multiple || firstPayout == null || firstPayout > R.releaseWeakMax ? null :
+    firstPayout <= R.releaseStrongMax ? 'strong' : 'weak';
+  return {...event, firstPayout, total, result, release, ongoing};
+}
+
+function buildTimeline(days, latest = {}) {
+  const context = {currentStart:latest.currentStart ?? null, normalConfirmed:Boolean(latest.normalConfirmed)};
+  const events = rawTimeline(days);
+  return events.map((event, index) => {
+    const next = events[index + 1];
+    if (event.kind === 'cz') return resolveCz(event, next, context);
+    if (event.kind === 'at') return resolveAt(event, next, context);
+    return event;
+  });
+}
+
+function contribution(event) {
+  if (event.kind === 'cz') {
+    if (event.result === 'fail') return {min:1, max:1, likely:1, sure:event.certainty === 'confirmed'};
+    if (event.result === 'success') return ZERO_CONTRIBUTION;
+    return {min:0, max:1, likely:event.certainty === 'likely' ? 1 : 0, sure:false};
+  }
+  if (event.kind === 'at') {
+    if (event.result === 'kakenuke') return {min:1, max:1, likely:1, sure:false};
+    if (event.result === 'bites') return ZERO_CONTRIBUTION;
+    return {min:0, max:1, likely:0, sure:false};
+  }
+  return ZERO_CONTRIBUTION;
+}
+
+function tally(events) {
+  return events.reduce((sum, event) => {
+    const part = contribution(event);
+    return {min:sum.min + part.min, max:sum.max + part.max, likely:sum.likely + part.likely, sure:sum.sure && part.sure};
+  }, ZERO_CONTRIBUTION);
+}
+
+function crossesUnknownDay(events) {
+  return events.some(event => event.kind === 'boundary' && !event.first && event.boundary === 'unknown');
+}
+
+function anchorInfo(event) {
+  return event.kind === 'boundary' ? {kind:'reset', date:event.date, time:null} :
+    {kind:'release', date:event.date, time:event.time, firstPayout:event.firstPayout, grade:event.release};
+}
+
+function kegareSummary(events) {
+  const start = lastIndexWhere(events, event => event.kind === 'gap') + 1;
+  const inScope = (event, index) => index >= start;
+  const reset = lastIndexWhere(events, (event, index) => inScope(event, index) && event.kind === 'boundary' && event.boundary === 'reset');
+  const strong = lastIndexWhere(events, (event, index) => inScope(event, index) && event.release === 'strong');
+  const weak = lastIndexWhere(events, (event, index) => inScope(event, index) && event.release === 'weak');
+  const primary = Math.max(reset, strong) >= 0 ? Math.max(reset, strong) : weak;
+  const after = index => events.slice(index + 1);
+  if (primary < 0) {
+    const scope = events.slice(start);
+    return {...tally(scope), anchor:null, lowerBound:true, assumesKept:crossesUnknownDay(scope), alternatives:[], from:start};
+  }
+  const alternatives = events.map((event, index) => ({event, index}))
+    .filter(({event, index}) => index > primary && event.release === 'weak')
+    .reverse().slice(0, TIMELINE_RULES.maxAlternatives)
+    .map(({event, index}) => ({anchor:anchorInfo(event), ...tally(after(index))}));
+  const counted = tally(after(primary));
+  return {...counted, sure:counted.sure && reset === primary, anchor:anchorInfo(events[primary]), lowerBound:false,
+    assumesKept:crossesUnknownDay(after(primary)), alternatives, from:primary};
+}
+
+function skipsSummary(events) {
+  const stop = lastIndexWhere(events, event => event.kind === 'at' || event.kind === 'gap' ||
+    (event.kind === 'boundary' && (event.first || event.boundary === 'reset')));
+  const stopper = events[stop];
+  const lowerBound = stop < 0 || stopper.kind === 'gap' || (stopper.kind === 'boundary' && stopper.boundary !== 'reset');
+  const counted = tally(events.slice(stop + 1).filter(event => event.kind === 'cz'));
+  const certainty = lowerBound ? 'lower' : counted.sure ? 'confirmed' :
+    counted.likely === counted.max ? 'likely' : 'open';
+  return {min:counted.min, max:counted.max, likely:counted.likely, certainty, lowerBound,
+    assumesKept:crossesUnknownDay(events.slice(stop + 1)), ongoing:stopper?.kind === 'at' && stopper.ongoing};
+}
+
+function gamesSince(events, from, currentStart) {
+  return events.slice(from + 1).reduce((sum, event) => {
+    if (event.kind === 'boundary' && !event.first && event.boundary === 'reset') return {value:0, approx:sum.approx};
+    if (event.kind === 'boundary' && !event.first) {
+      return {value:sum.value + (event.prevFinalStart ?? 0), approx:sum.approx || event.prevFinalStart == null};
+    }
+    if (event.kind !== 'cz') return sum;
+    return {value:sum.value + (event.startG ?? 0) + TIMELINE_RULES.czGames, approx:true};
+  }, {value:currentStart, approx:false});
+}
+
+function gamesSummary(events, latest) {
+  const current = latest.currentStart ?? null;
+  if (current == null) return {czReal:null, atReal:null, asOf:latest.dataTime ?? null};
+  const lastSignal = lastIndexWhere(events, event => event.kind === 'cz' || event.kind === 'at');
+  const czSum = gamesSince(events.filter((event, index) => index > lastSignal), -1, current);
+  const czReal = {value:czSum.value, approx:czSum.approx || events[lastSignal]?.kind === 'at', lowerBound:lastSignal < 0};
+  const lastAt = lastIndexWhere(events, event => event.kind === 'at');
+  const gap = lastIndexWhere(events, event => event.kind === 'gap');
+  const ongoing = lastAt >= 0 && events[lastAt].ongoing;
+  const from = lastAt >= gap ? lastAt : gap;
+  const atSum = gamesSince(events, from, current);
+  const atReal = ongoing ? null : {value:atSum.value, approx:true, lowerBound:lastAt < 0 || gap > lastAt};
+  return {czReal, atReal, asOf:latest.dataTime ?? null, czCount:events.slice(from + 1).filter(event => event.kind === 'cz').length};
+}
+
+function summarizeTimeline(events, latest = {}) {
+  return {events, kegare:kegareSummary(events), skips:skipsSummary(events), games:gamesSummary(events, latest)};
+}
+// v1.3: summarizeTimeline の結果を、画面に出す日本語（値・確かさ・根拠・確かめ方・内訳）に変える。
+const CERTAINTY_BADGE = Object.freeze({confirmed:'確定', likely:'ほぼ確定', open:'未確定', lower:'下限'});
+const ORIGIN_LABEL = Object.freeze({cz:'AT', pullback:'引き戻しAT', direct:'直撃等のAT', unknown:'AT'});
+const BOUNDARY_LABEL = Object.freeze({kept:'据え置き', reset:'設定変更。ここから数え直し', unknown:'設定変更の有無は不明'});
+const GAP_LABEL = Object.freeze({invalid:'並び順・番号の飛びがあるため、この日は使わない', 'unverified-start':'この日の最初の当たりまで揃っていない'});
+
+function countValue(summary, unit) {
+  return summary.lowerBound ? summary.min + unit + '以上' : summary.likely + unit;
+}
+
+function widthNote(summary, unit) {
+  return summary.lowerBound || summary.min === summary.max ? '' : '（幅 ' + summary.min + '〜' + summary.max + unit + '）';
+}
+
+function anchorLabel(anchor) {
+  if (anchor.kind === 'reset') return anchor.date + 'の設定変更';
+  return (anchor.time ?? '時刻不明') + 'のAT（初回' + anchor.firstPayout + '枚）';
+}
+
+function kegareView(kegare) {
+  const basis = kegare.anchor ?
+    anchorLabel(kegare.anchor) + (kegare.anchor.kind === 'reset' ? 'から数えた場合' : 'を解放とみなした場合') + widthNote(kegare, 'pt') :
+    '解放候補・設定変更が履歴内に無いため、読める範囲の下限';
+  const checks = [
+    ...(kegare.assumesKept ? ['日付をまたぐ間に設定変更が無い（据え置き）前提です。'] : []),
+    ...(kegare.anchor?.kind === 'release' ? ['解放したかどうかは履歴だけでは確定できません。'] : []),
+    '内部の量と解放の基準は非公開のため、CZ失敗・AT駆け抜け1回＝1pt相当で数えています。店頭の捕喰ランプ（リール左）の光り方も確認してください。'
+  ];
+  return {
+    value:kegare.lowerBound ? kegare.min + 'pt相当以上' : kegare.likely + 'pt相当',
+    badge:kegare.lowerBound ? CERTAINTY_BADGE.lower : kegare.sure ? CERTAINTY_BADGE.confirmed : '推定',
+    basis,
+    alternatives:kegare.alternatives.map(item => anchorLabel(item.anchor) + 'が解放なら' + item.likely + 'pt相当'),
+    check:checks.join('')
+  };
+}
+
+function lastAtEnd(events) {
+  const at = [...events].reverse().find(event => event.kind === 'at');
+  return at ? at.segments[at.segments.length - 1].time ?? at.time : null;
+}
+
+function skipsView(skips, events) {
+  const endTime = lastAtEnd(events);
+  const pending = [...events].reverse().find(event => event.kind === 'cz' && (event.result === 'pending' || event.result === 'unknown'));
+  const basis = skips.ongoing ? '最新の当たりがATの途中の可能性' :
+    skips.lowerBound ? '直近のATが履歴に写っていない' : (endTime ?? '時刻不明') + 'ごろまでのATのあと、CZ失敗を数えた値' + widthNote(skips, '回');
+  const checks = [
+    ...(pending ? [(pending.time ?? '最新') + 'のCZは結果待ち。台が通常画面（AT・CZ中でない）なら失敗で確定します。'] : []),
+    ...(skips.lowerBound ? ['前の日の履歴を追加すると確定できます。'] : []),
+    ...(skips.assumesKept ? ['日付をまたぐ間に設定変更が無い前提です。'] : []),
+    ...(skips.ongoing ? ['台がAT中かどうかを確認してください。'] : [])
+  ];
+  return {
+    value:countValue(skips, '回'),
+    badge:skips.ongoing ? 'AT中の可能性' : CERTAINTY_BADGE[skips.certainty],
+    basis,
+    check:checks.join('')
+  };
+}
+
+function gameText(label, game) {
+  if (!game) return label + ' AT中の可能性';
+  return label + ' ' + (game.approx ? '約' : '') + game.value + 'G' + (game.lowerBound ? '以上' : '');
+}
+
+function gamesView(games) {
+  if (!games.czReal) {
+    return {value:'現在スタート未入力', badge:'未確定', basis:'台データの「スタート回数」（現在）を読み取ると計算します。',
+      check:'店頭では液晶右下のCZ間Gと、メニュー画面のAT間実Gで確認できます。'};
+  }
+  return {
+    value:gameText('CZ間', games.czReal) + ' ／ ' + gameText('AT間', games.atReal),
+    badge:(games.asOf ?? '観測') + '時点',
+    basis:(games.asOf ?? '観測') + '時点の台データ。AT間はCZ前の実G＋CZ消化' + TIMELINE_RULES.czGames + 'G×' + games.czCount + '回＋現在スタートの合計。',
+    check:'液晶右下のCZ間G（天井600G）はスイカ加算で実Gより多くなります。AT間（天井1200G）はメニュー画面の実Gで確定できます。'
+  };
+}
+
+function ledgerLine(event, isAnchor) {
+  const mark = isAnchor ? ' ← 起点' : '';
+  if (event.kind === 'boundary') return event.date + ' 日付が変わる（' + BOUNDARY_LABEL[event.boundary] + '）' + mark;
+  if (event.kind === 'gap') return event.date + ' 履歴の欠け（' + GAP_LABEL[event.reason] + '）';
+  const time = event.time ?? '時刻不明';
+  if (event.kind === 'cz') {
+    const label = event.result === 'fail' ? 'CZ失敗 +1' : event.result === 'success' ? 'CZ成功→AT' :
+      event.certainty === 'likely' ? 'CZ（結果待ち・失敗濃厚）+0〜1' : 'CZ（結果不明）+0〜1';
+    return time + ' ' + label;
+  }
+  const result = {kakenuke:'駆け抜け +1', bites:'BITES等あり', pending:'継続中か終了か未確定 +0〜1', unknown:'途中から写っていて判別不可 +0〜1'}[event.result];
+  const release = event.release ? '・解放候補（初回' + event.firstPayout + '枚）' : '';
+  return time + ' ' + ORIGIN_LABEL[event.origin] + ' 当たり' + event.segments.length + '回・' + result + release + mark;
+}
+
+function timelineDisplay(summary) {
+  const {events, kegare, skips, games} = summary;
+  const anchorIndex = kegare.anchor ? kegare.from : -1;
+  const ledger = events.map((event, index) => ({event, index}))
+    .filter(({event, index}) => index >= kegare.from && !(event.kind === 'boundary' && event.first && index !== anchorIndex))
+    .map(({event, index}) => ledgerLine(event, index === anchorIndex));
+  return {kegare:kegareView(kegare), skips:skipsView(skips, events), games:gamesView(games), ledger};
+}
+</script>
+<script>
+// v1.4 公開版: Mac版 dmm.swift の scanDMM を、同じ位置関係のままブラウザ向けに移した読み取り手順。
+// 画像の切り出しと文字認識は engine（公開版では tesseract.js）に任せ、ここでは単語の位置から表を組み立てる。
+// engine = {width, height, page(kind) → TSV文字列, cell(rect, inverse) → 文字列}
+//   kind: 'table'（日本語＋英数字・ブロック読み）／'table-eng'（英数字のみ）／'clean'（白黒にした画像・英数字）
+const SCAN_LAYOUT = Object.freeze({
+  typeMinX: 0.6, typeX: 0.724, typeRadius: 0.070,
+  idX: 0.165, startX: 0.398, payoutX: 0.59, timeX: 0.865, timeRadius: 0.075,
+  fieldRadius: 0.066, symbolRadius: 0.043, rowSlack: 0.58, rowMin: 6, cellSlack: 0.85, cellMin: 12,
+  machineMinX: 0.53, machineMaxX: 0.68, samePx: 20, headerPx: 22, labelPx: 30,
+  summaryBBX: 0.17, summaryRBX: 0.385, summaryStartX: 0.718, summaryRadius: 0.065, summaryHalf: 0.075,
+  summaryTop: 0.06, summaryHeight: 0.12, dateDistance: 0.25,
+  prevLabelMaxX: 0.2, prevMinX: 0.3, prevMaxX: 0.56, gapFactor: 1.55, lineTolerance: 0.6
+});
+const SCAN_TIME = /^(?:[01]?\d|2[0-3]):[0-5]\d$/;
+const SCAN_RATES = Object.freeze(['21.74', '5.43']); // 台データオンラインの見出しに出る貸出の表示
+
+function scanWords(tsv) {
+  return String(tsv ?? '').split(/\r?\n/).flatMap(line => {
+    const columns = line.split('\t');
+    if (columns.length < 12 || columns[0] !== '5') return [];
+    const [left, top, width, height] = columns.slice(6, 10).map(Number);
+    if (![left, top, width, height].every(Number.isFinite)) return [];
+    return [{x:left + width / 2, y:top + height / 2, height, text:columns[11].trim(), left}];
+  });
+}
+
+// 同じ高さの単語を左から順につなげて1行にする（「12月」「6日」→「12月6日」）
+function scanLines(words) {
+  const sorted = [...words].sort((a, b) => a.y - b.y);
+  const groups = sorted.reduce((list, word) => {
+    const anchor = list[list.length - 1]?.[0];
+    if (anchor && Math.abs(anchor.y - word.y) <= Math.max(anchor.height, word.height) * SCAN_LAYOUT.lineTolerance) {
+      return [...list.slice(0, -1), [...list[list.length - 1], word]];
+    }
+    return [...list, [word]];
+  }, []);
+  return groups.map(group => ({
+    y:group.reduce((sum, word) => sum + word.y, 0) / group.length,
+    text:[...group].sort((a, b) => a.left - b.left).map(word => word.text).join('')
+  }));
+}
+
+function scanToday(now = Date.now()) {
+  const [year, month, day] = new Date(now + 9 * 3600_000).toISOString().slice(0, 10).split('-').map(Number);
+  return {year, month, day};
+}
+
+function scanReference(date, today) {
+  const parts = String(date ?? '').split('-').map(Number);
+  return parts.length === 3 && parts.every(Number.isInteger) ? {year:parts[0], month:parts[1], day:parts[2]} : today;
+}
+
+// 表の上の「12月6日」を年付きの日付にする。矢印で月が隠れたときは、更新日の月から補う
+function scanTableDay(text, reference) {
+  const full = String(text).match(/(\d{1,2})月(\d{1,2})日/);
+  const numbers = (full ? full[0] : String(text)).split(/\D+/).filter(Boolean).map(Number);
+  let month = reference.month;
+  let day = 0;
+  if (full && numbers.length === 2) {
+    [month, day] = numbers;
+  } else if (/^\d{1,2}日$/.test(text) && numbers.length) {
+    day = numbers[0];
+    if (day > reference.day) month = reference.month === 1 ? 12 : reference.month - 1;
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const year = month > reference.month ? reference.year - 1 : reference.year;
+  return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
+function scanDateAbove(lines, headerY, distance, reference) {
+  if (headerY == null) return null;
+  const above = lines.filter(line => line.y < headerY && headerY - line.y < distance).sort((a, b) => b.y - a.y);
+  for (const line of above) {
+    const date = scanTableDay(line.text, reference);
+    if (date) return date;
+  }
+  return null;
+}
+
+function scanNumber(text) {
+  if (['O', 'e)', '0)'].includes(text)) return 0;
+  const clean = String(text).replaceAll(',', '').replaceAll('−', '-').replaceAll(']', '1').replaceAll('I', '1').replaceAll('l', '1');
+  return /^-?\d{1,5}$/.test(clean) ? Number(clean) : null;
+}
+
+function scanInteger(text) {
+  return /^[+-]?\d{1,15}$/.test(text) ? Number(text) : null;
+}
+
+// CGRect.integral と同じく外側へ丸め、画像の範囲に収める。はみ出して何も残らなければ null
+function scanRect(area, width, height) {
+  const x = Math.max(0, Math.floor(area.x));
+  const y = Math.max(0, Math.floor(area.y));
+  const right = Math.min(width, Math.ceil(area.x + area.width));
+  const bottom = Math.min(height, Math.ceil(area.y + area.height));
+  return right > x && bottom > y ? {x, y, width:right - x, height:bottom - y} : null;
+}
+
+// mode: false＝欄の読み直し（カラー）、true＝集計欄（白黒反転）、'recheck'＝食い違いの判定（白黒・余白つき）
+async function scanCell(engine, area, mode) {
+  const rect = scanRect(area, engine.width, engine.height);
+  if (!rect) return null;
+  try {
+    const text = mode === 'recheck' ? await engine.recheck(rect) : await engine.cell(rect, mode);
+    return scanNumber(String(text).trim());
+  } catch {
+    return null;
+  }
+}
+
+async function scanPage(engine, kind) {
+  try {
+    const text = await engine.page(kind);
+    return typeof text === 'string' ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+function scanTypes(words, typeCenter, typeHeader, width) {
+  return words.flatMap(word => {
+    const kind = word.text.match(/(?:BB|RB)$/);
+    if (!kind || Math.abs(word.x - typeCenter) >= width * SCAN_LAYOUT.typeRadius || word.y <= (typeHeader?.y ?? 0)) return [];
+    return [{...word, text:kind[0], left:0}];
+  }).sort((a, b) => a.y - b.y);
+}
+
+function scanHeaderInfo(original, width) {
+  const L = SCAN_LAYOUT;
+  const rate = original.find(word => SCAN_RATES.some(text => word.text.includes(text)));
+  const machineWord = rate && original.find(word => Math.abs(word.y - rate.y) < L.samePx &&
+    word.x > width * L.machineMinX && word.x < width * L.machineMaxX && scanInteger(word.text) != null);
+  const dateWord = original.find(word => /^20\d\d\.\d\d\.\d\d$/.test(word.text));
+  const updated = dateWord && original.find(word => Math.abs(word.y - dateWord.y) < L.samePx && word.x > dateWord.x && /^\d\d:\d\d$/.test(word.text));
+  return {machine:machineWord ? scanInteger(machineWord.text) : null, date:dateWord ? dateWord.text.replaceAll('.', '-') : null,
+    time:updated?.text ?? null};
+}
+
+async function scanRow(engine, type, words, fallback) {
+  const L = SCAN_LAYOUT;
+  const width = engine.width;
+  const onLine = list => list.filter(word => Math.abs(word.y - type.y) <= Math.max(type.height * L.rowSlack, L.rowMin));
+  const sameLine = onLine(words);
+  const secondLine = onLine(fallback);
+  const best = (x, radius) => sameLine.filter(word => Math.abs(word.x - x) < radius)
+    .reduce((found, word) => !found || Math.abs(word.x - x) < Math.abs(found.x - x) ? word : found, null)?.text ?? null;
+  const crop = (x, mode = false) => {
+    const dx = width * L.fieldRadius;
+    const dy = Math.max(type.height * L.cellSlack, L.cellMin);
+    return scanCell(engine, {x:x - dx, y:type.y - dy, width:2 * dx, height:2 * dy}, mode);
+  };
+  const field = async x => {
+    const word = best(x, width * L.fieldRadius);
+    const primary = word != null ? scanNumber(word) : null;
+    const near = secondLine.filter(item => Math.abs(item.x - x) < width * L.fieldRadius);
+    const secondary = near.length === 1 ? scanNumber(near[0].text) : null;
+    // 公開版だけの追加: カラーと白黒で数字が食い違ったら、欄を切り出した3回目の読み取りと合う方を使う（どちらとも合わなければカラー）
+    if (primary != null && secondary != null && primary !== secondary) return await crop(x, 'recheck') === secondary ? secondary : primary;
+    if (primary != null) return primary;
+    if (secondary != null) return secondary;
+    const cropped = await crop(x);
+    if (cropped != null) return cropped;
+    const symbol = best(x, width * L.symbolRadius);
+    return symbol != null ? scanNumber(symbol) : null;
+  };
+  const time = [...sameLine, ...secondLine].map(word => ({word, value:word.text.replaceAll(']', '1')}))
+    .find(({word, value}) => Math.abs(word.x - width * L.timeX) < width * L.timeRadius && SCAN_TIME.test(value))?.value ?? null;
+  return {number:await field(width * L.idX), start:await field(width * L.startX), payout:await field(width * L.payoutX),
+    type:type.text.toUpperCase(), time};
+}
+
+function scanGap(types) {
+  const spacing = types.slice(1).map((type, index) => type.y - types[index].y).sort((a, b) => a - b);
+  const middle = spacing.length ? spacing[Math.floor(spacing.length / 2)] : 0;
+  return middle > 0 && spacing.some(space => space > middle * SCAN_LAYOUT.gapFactor);
+}
+
+async function scanSummary(engine, original) {
+  const L = SCAN_LAYOUT;
+  const width = engine.width;
+  const header = original.find(word => word.text === 'BB' && Math.abs(word.x - width * L.summaryBBX) < width * L.summaryRadius &&
+    original.some(other => other.text === 'RB' && Math.abs(other.y - word.y) < L.headerPx &&
+      Math.abs(other.x - width * L.summaryRBX) < width * L.summaryRadius));
+  if (!header) return {bb:null, rb:null, start:null};
+  const top = header.y + width * L.summaryTop;
+  const bottom = top + width * L.summaryHeight;
+  if (bottom >= engine.height) return {bb:null, rb:null, start:null};
+  const half = width * L.summaryHalf;
+  const digit = x => scanCell(engine, {x:x - half, y:top, width:2 * half, height:bottom - top}, true);
+  return {bb:await digit(width * L.summaryBBX), rb:await digit(width * L.summaryRBX), start:await digit(width * L.summaryStartX)};
+}
+
+function scanDates(original, typeHeader, width, reference) {
+  const L = SCAN_LAYOUT;
+  const lines = scanLines(original);
+  const summaryHeader = original.find(word => word.text === 'BB' && Math.abs(word.x - width * L.summaryBBX) < width * L.summaryRadius &&
+    original.some(other => other.text === 'RB' && Math.abs(other.y - word.y) < L.headerPx));
+  const prevLabel = original.find(word => word.text.startsWith('前') && word.x < width * L.prevLabelMaxX &&
+    original.some(other => Math.abs(other.y - word.y) < L.labelPx && (other.text.includes('最') || other.text.includes('終'))));
+  const prevWord = prevLabel && original.find(word => Math.abs(word.y - prevLabel.y) < L.labelPx &&
+    word.x > width * L.prevMinX && word.x < width * L.prevMaxX && /^\d{1,5}$/.test(word.text));
+  return {
+    tableDate:scanDateAbove(lines, typeHeader?.y, width * L.dateDistance, reference),
+    summaryDate:scanDateAbove(lines, summaryHeader?.y, width * L.dateDistance, reference),
+    prevFinalStart:prevWord ? Number(prevWord.text) : null
+  };
+}
+
+async function scanScreenshot(engine, fileName, today = scanToday()) {
+  const L = SCAN_LAYOUT;
+  const width = engine.width;
+  const table = await scanPage(engine, 'table') ?? await scanPage(engine, 'table-eng');
+  if (table == null) throw new Error('スクショの文字を読み取れませんでした。');
+  const original = scanWords(table);
+  const cleaned = scanWords(await scanPage(engine, 'clean'));
+  const typeHeader = original.find(word => word.text === '種別' && word.x / width > L.typeMinX);
+  const typeCenter = typeHeader?.x ?? width * L.typeX;
+  const originalTypes = scanTypes(original, typeCenter, typeHeader, width);
+  const cleanTypes = scanTypes(cleaned, typeCenter, typeHeader, width);
+  const useClean = cleanTypes.length > originalTypes.length;
+  const types = useClean ? cleanTypes : originalTypes;
+  const header = scanHeaderInfo(original, width);
+  const rows = [];
+  for (const type of types) rows.push(await scanRow(engine, type, useClean ? cleaned : original, useClean ? original : cleaned));
+  const summary = await scanSummary(engine, original);
+  const dates = scanDates(original, typeHeader, width, scanReference(header.date, today));
+  if (!rows.length && summary.start == null && header.machine == null) {
+    throw new Error('大当たり履歴や台情報を認識できませんでした。表が見える画像を選んでください。');
+  }
+  return {rows, flaggedGap:scanGap(types), fileName, machine:header.machine, date:header.date, time:header.time,
+    start:summary.start, bb:summary.bb, rb:summary.rb, ...dates};
+}
+// v1.4 公開版: tesseract.js（Mac版と同じTesseract）で、スクショをこの端末の中だけで読み取る。
+// エンジンと文字データは初回だけ jsDelivr から読み込む。画像そのものはどこにも送らない（CSPで送り先を jsDelivr に限定）。
+// app.js からは Mac版の pickHistoryImage と同じ形（postMessage）で呼ばれ、結果は window.receiveDmmScan に返す。
+const WEB_OCR = Object.freeze({
+  library: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',
+  integrity: 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM',
+  worker: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
+  core: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',
+  languages: 'https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@4.1.0', // Mac版（Homebrew）と同じ高速版の文字データ
+  lstmOnly: 1,
+  cleanThreshold: 118, // dmm.swift の monochrome(image, minimum: 118)
+  cellThreshold: 74,   // dmm.swift の monochrome(cropped, minimum: 74, inverse: true)
+  recheckMargin: 20,   // 公開版だけ: 食い違った欄を読み直すとき、白い余白をつけて1行として読む
+  cleanArea: Object.freeze({top: 126, bottom: 903, left: 115, right: 935}), // 千分率
+  digits: '-0123456789',
+  maxBytes: 20_000_000, minSide: 320, maxSide: 8000, maxPixels: 25_000_000
+});
+const WEB_OCR_SIZE_ERROR = '20MB以内で縦横320pxを超える、DMMの履歴画面を選んでください。';
+let webOcrReady = null;
+let webOcrInput = null;
+
+function webOcrMessage(error) {
+  return error?.message ?? String(error ?? '不明なエラー');
+}
+
+function webOcrProgress(message) {
+  window.dmmScanProgress?.(message);
+}
+
+function loadWebOcrLibrary() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = WEB_OCR.library;
+    script.integrity = WEB_OCR.integrity;
+    script.crossOrigin = 'anonymous';
+    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('読み取りエンジンを準備できませんでした。'));
+    script.onerror = () => reject(new Error('読み取りエンジンを読み込めませんでした。電波の良い場所でもう一度試してください。'));
+    document.head.append(script);
+  });
+}
+
+function startWebOcr() {
+  webOcrReady ??= (async () => {
+    webOcrProgress('読み取りの準備中です。初回だけエンジンと文字データ（約10MB）を読み込みます。');
+    const Tesseract = await loadWebOcrLibrary();
+    const options = {workerPath: WEB_OCR.worker, corePath: WEB_OCR.core, langPath: WEB_OCR.languages, gzip: false};
+    const japanese = await Tesseract.createWorker('jpn+eng', WEB_OCR.lstmOnly, options);
+    const english = await Tesseract.createWorker('eng', WEB_OCR.lstmOnly, options);
+    return {japanese, english};
+  })().catch(error => {
+    webOcrReady = null;
+    throw error;
+  });
+  return webOcrReady;
+}
+
+function webCanvas(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+async function webImageCanvas(blob) {
+  if (blob.size > WEB_OCR.maxBytes) throw new Error(WEB_OCR_SIZE_ERROR);
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    throw new Error('画像を開けませんでした。PNGかJPEGのスクショを選んでください。');
+  }
+  const {width, height} = bitmap;
+  if (width <= WEB_OCR.minSide || height <= WEB_OCR.minSide || width > WEB_OCR.maxSide || height > WEB_OCR.maxSide ||
+      width * height > WEB_OCR.maxPixels) {
+    bitmap.close?.();
+    throw new Error(WEB_OCR_SIZE_ERROR);
+  }
+  const canvas = webCanvas(width, height);
+  canvas.getContext('2d', {willReadFrequently: true}).drawImage(bitmap, 0, 0);
+  bitmap.close?.();
+  return canvas;
+}
+
+// dmm.swift の monochrome と同じ: 灰色にして、しきい値で黒白に分ける。inverse は白い文字を黒にする（集計欄）
+function webMonochrome(source, minimum, inverse, clip = !inverse) {
+  const {width, height} = source;
+  const pixels = source.getContext('2d', {willReadFrequently: true}).getImageData(0, 0, width, height).data;
+  const area = WEB_OCR.cleanArea;
+  const top = Math.floor(height * area.top / 1000);
+  const bottom = Math.floor(height * area.bottom / 1000);
+  const left = Math.floor(width * area.left / 1000);
+  const right = Math.floor(width * area.right / 1000);
+  const output = new ImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = (y * width + x) * 4;
+      const gray = Math.round(0.299 * pixels[index] + 0.587 * pixels[index + 1] + 0.114 * pixels[index + 2]);
+      const dark = inverse ? gray >= minimum : gray < minimum;
+      const include = !clip || (y >= top && y < bottom && x >= left && x < right);
+      const value = dark && include ? 0 : 255;
+      output.data.set([value, value, value, 255], index);
+    }
+  }
+  const canvas = webCanvas(width, height);
+  canvas.getContext('2d').putImageData(output, 0, 0);
+  return canvas;
+}
+
+function webCrop(source, rect, margin = 0) {
+  const canvas = webCanvas(rect.width + margin * 2, rect.height + margin * 2);
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(source, rect.x, rect.y, rect.width, rect.height, margin, margin, rect.width, rect.height);
+  return canvas;
+}
+
+// ocr-scan.js の scanScreenshot に渡すエンジン。1つのワーカーへの指示は必ず順番に行う
+function webEngine(canvas, workers) {
+  let clean = null;
+  const run = async (worker, image, mode, whitelist, output) => {
+    await worker.setParameters({tessedit_pageseg_mode: mode, tessedit_char_whitelist: whitelist});
+    return (await worker.recognize(image, {}, output)).data;
+  };
+  return {
+    width: canvas.width,
+    height: canvas.height,
+    async page(kind) {
+      if (kind === 'clean') clean ??= webMonochrome(canvas, WEB_OCR.cleanThreshold, false);
+      const worker = kind === 'table' ? workers.japanese : workers.english;
+      const data = await run(worker, kind === 'clean' ? clean : canvas, '6', '', {text: false, tsv: true});
+      return data.tsv ?? '';
+    },
+    async cell(rect, inverse) {
+      const piece = webCrop(canvas, rect);
+      const input = inverse ? webMonochrome(piece, WEB_OCR.cellThreshold, true) : piece;
+      const data = await run(workers.english, input, inverse ? '10' : '7', WEB_OCR.digits, {text: true});
+      return data.text ?? '';
+    },
+    async recheck(rect) {
+      const piece = webMonochrome(webCrop(canvas, rect, WEB_OCR.recheckMargin), WEB_OCR.cleanThreshold, false, false);
+      const data = await run(workers.english, piece, '7', WEB_OCR.digits, {text: true});
+      return data.text ?? '';
+    }
+  };
+}
+
+function webBase64Blob(base64) {
+  const binary = atob(base64);
+  return new Blob([Uint8Array.from(binary, char => char.charCodeAt(0))]);
+}
+
+async function scanWebImages(images, errors = []) {
+  const results = [];
+  try {
+    const workers = await startWebOcr();
+    for (const [index, image] of images.entries()) {
+      webOcrProgress((index + 1) + '/' + images.length + '枚目を読み取り中です。1枚に少し時間がかかります。');
+      try {
+        const canvas = await webImageCanvas(webBase64Blob(image.base64));
+        results.push(await scanScreenshot(webEngine(canvas, workers), image.name));
+      } catch (error) {
+        results.push({fileName: image.name, error: webOcrMessage(error)});
+      }
+    }
+  } catch (error) {
+    const reason = '読み取りの準備に失敗しました。' + webOcrMessage(error);
+    results.push(...images.map(image => ({fileName: image.name, error: reason})));
+  }
+  window.receiveDmmScan({scans: [...results, ...errors]});
+}
+
+function webFileInput() {
+  if (webOcrInput) return webOcrInput;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/png,image/jpeg,image/webp,image/heic';
+  input.multiple = true;
+  input.setAttribute('aria-hidden', 'true');
+  input.tabIndex = -1;
+  input.style.cssText = 'position:fixed;left:-10000px;top:0;width:1px;height:1px;opacity:0';
+  document.body.append(input);
+  webOcrInput = input;
+  return input;
+}
+
+window.ghoulWebOCR = Object.freeze({
+  // ファイル選択を開き、選ばれた画像だけを渡す。取り消したときは何も起きない（読み取り中の状態にしない）
+  chooseFiles(callback) {
+    const input = webFileInput();
+    input.onchange = () => {
+      const files = Array.from(input.files || []);
+      input.value = '';
+      if (files.length) callback(files);
+    };
+    input.click();
+  },
+  postMessage(message) {
+    if (message && Array.isArray(message.images)) scanWebImages(message.images, message.errors || []);
+  }
+});
+// v1.3: 同じ台の前の日の履歴をつなぎ、3つの数字（穢れ・CZスルー・現在のゲーム数）を画面に出す。
+// app.js と同じ <script> に入り、$・tag・data などは app.js 側の定義を使う（関数の中でだけ参照する）。
+const PAST_DAYS_MAX = 7; // 台データオンラインは当日を含めて8日分を表示できる
+const BADGE_CLASS = Object.freeze({'確定':'sure', 'ほぼ確定':'near', '推定':'guess', '下限':'guess', 'AT中の可能性':'guess'});
+
+function shiftDate(date, days) {
+  return new Date(Date.parse(date + 'T00:00:00Z') + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+function hasHistory(obs) {
+  return Boolean(obs && String(obs.dmmText || '').trim());
+}
+
+function savedPastDays(date, machine) {
+  return Array.from({length:PAST_DAYS_MAX}, (_, index) => shiftDate(date, -(index + 1)))
+    .map(day => ({day, obs:data.observations[rowKey(day, machine)]}))
+    .filter(entry => hasHistory(entry.obs));
+}
+
+// 当日から1日ずつさかのぼり、営業終了後に読み直した日が途切れずに続く分だけを使う
+function pastDaysFor(date, machine) {
+  if (demo || !date || !machine) return [];
+  const chain = [];
+  for (let back = 1; back <= PAST_DAYS_MAX; back++) {
+    const day = shiftDate(date, -back);
+    const obs = data.observations[rowKey(day, machine)];
+    if (!hasHistory(obs) || !obs.dmmDayClosed) break;
+    chain.unshift({...obs, date:day});
+  }
+  return chain;
+}
+
+function withHistory(obs, date, machine) {
+  return obs ? {...obs, date, pastDays:pastDaysFor(date, machine)} : obs;
+}
+
+function numberTile(label, item, extra = []) {
+  const tile = tag('div', '', 'number');
+  const value = tag('strong', item.value);
+  value.append(tag('span', item.badge, 'badge ' + (BADGE_CLASS[item.badge] ?? '')));
+  tile.append(tag('div', label, 'label'), value, tag('p', item.basis), ...extra.map(text => tag('p', text)));
+  if (item.check) tile.append(tag('p', item.check, 'check'));
+  return tile;
+}
+
+function manualItem(value) {
+  return {value, badge:'入力', basis:'「当たり履歴・区切り」の手入力から数えた値です。', check:''};
+}
+
+function renderNumbers(result, obs) {
+  const view = result?.timeline ? timelineDisplay(result.timeline) : null;
+  const state = result?.state ?? {};
+  const empty = {value:'—', badge:'未確定', basis:'台データの履歴を読み取ると表示します。', check:''};
+  const kegare = state.count != null ? manualItem(state.count + 'pt相当') : view?.kegare ?? empty;
+  const skips = state.skips != null ? manualItem(state.skips + '回') : view?.skips ?? empty;
+  const games = view && result.timeline.latestVerified ? view.games :
+    {...empty, basis:'最新の当たりまで揃った履歴と、現在のスタート回数から計算します。'};
+  const store = [obs?.liquid != null ? '液晶CZ間 ' + obs.liquid + 'G' : '', obs?.at != null ? 'メニューAT間 ' + obs.at + 'G（確定）' : '']
+    .filter(Boolean);
+  $('numbers').replaceChildren(
+    numberTile('穢れ（蓄積機会）', kegare, state.count == null && view ? view.kegare.alternatives : []),
+    numberTile('CZスルー', skips),
+    numberTile('現在のゲーム数', games, store.length ? ['店頭で確認: ' + store.join('・')] : [])
+  );
+  $('ledger').hidden = !view?.ledger.length;
+  $('ledger-list').replaceChildren(...(view?.ledger ?? []).map(line => tag('li', line)));
+}
+
+function renderNumbersError(message) {
+  $('numbers').replaceChildren(tag('p', message, 'error'));
+  $('ledger').hidden = true;
+}
+
+function renderPastDays(date, machine) {
+  const container = $('dmm-past');
+  const entries = demo || !machine ? [] : savedPastDays(date, machine);
+  if (!entries.length) {
+    container.replaceChildren();
+    return;
+  }
+  const used = pastDaysFor(date, machine).length;
+  container.replaceChildren(
+    tag('p', '前の日の保存済み履歴（日をまたいで使っているのは直前から' + used + '日分）', 'help'),
+    ...entries.map(({day, obs}) => {
+      const rows = String(obs.dmmText).trim().split('\n').length;
+      const notes = [obs.dmmComplete ? '' : '最初の当たりまで未確認', obs.dmmDayClosed ? '' : '営業終了後の画面で読み直すと日をまたいで使えます']
+        .filter(Boolean);
+      return tag('div', day + ' ｜ ' + rows + '行' + (notes.length ? ' ｜ ' + notes.join('・') : ''), 'dmm-group');
+    })
+  );
+}
+
+// 前の日の表を読み取った履歴は、その日の観測として保存する（営業終了後の画面なので、その日の最後まで揃っている）
+function savePastDayHistory(day, machine, rows, info) {
+  const key = rowKey(day, machine);
+  const existing = data.observations[key];
+  const current = hasHistory(existing) ? parseDmmRows(existing.dmmText) : [];
+  const prepared = prepareDmmHistory(current, rows);
+  if (prepared.requiresReplacement && current.length &&
+      !window.confirm(day + 'に保存済みの履歴と重なる当たりがありません。入れ替えますか？')) return null;
+  const base = existing ?? {time:'23:59', rate:'', play:'', hint:'', zone:'', events:'', liquid:null, real:null, at:null, sectionDiff:null};
+  const next = {...base, dmmText:dmmRowsText(prepared.rows), dmmLatest:true, dmmDayClosed:true,
+    dmmComplete:Boolean(info) || Boolean(existing?.dmmComplete && !prepared.requiresReplacement),
+    dmmPrevFinal:info?.prevFinalStart ?? existing?.dmmPrevFinal ?? null, dmmBoundary:existing?.dmmBoundary ?? ''};
+  return {stored:persist({...data, observations:{...data.observations, [key]:next}}), rows:prepared.rows.length};
+}
+const $ = id => document.getElementById(id);
+const publicSeed = seedRows($('seed-data').textContent);
+const storageKey = 'neyagawa-tokyo-ghoul-v1';
+const dirtyForm = {value:false};
+let loadedMachine = null;
+let demo = false;
+let scanningDmm = false;
+let attachedExampleLoaded = false;
+const buildConfig = (() => {
+  try { return JSON.parse($('build-config')?.textContent || '{}'); } catch { return {}; }
+})();
+// store: Mac版に入れる店舗版（日別データと実例つき）。web: 誰でも使える公開版（店舗のデータなし）
+const storeEdition = buildConfig.edition !== 'web';
+// 画像の読み取り先。Macアプリ（Vision＋Tesseract）か、公開版のブラウザ内読み取り（tesseract.js）
+const macOCR = window.webkit?.messageHandlers?.pickHistoryImage ?? null;
+const nativeOCR = macOCR ?? window.ghoulWebOCR ?? null;
+let data = {summaries:[], observations:{}, dmmDrafts:{}};
+try {
+  const savedData = JSON.parse(localStorage.getItem(storageKey) || 'null');
+  if (savedData && Array.isArray(savedData.summaries) && savedData.observations) data = {...data, ...savedData};
+} catch {}
+
+function persist(next) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    data = next;
+    return true;
+  } catch {
+    data = next;
+    return false;
+  }
+}
+
+const today = jstClock();
+$('judge-date').value = today.date;
+$('judge-date').max = today.date;
+$('import-date').value = storeEdition ? '2026-12-04' : today.date;
+$('import-date').max = today.date;
+const demos = {
+  287:{events:['設定変更', ...Array(9).fill('CZ失敗'), 'AT連チャン', ...Array(3).fill('CZ失敗')].join(' → '), at:720, liquid:356, real:312, sectionDiff:null},
+  288:{events:['設定変更','CZ失敗','AT連チャン','CZ失敗'].join(' → '), at:820, liquid:220, real:200, sectionDiff:380},
+  300:{events:['設定変更', ...Array(8).fill('CZ失敗'), '初回64枚','AT連チャン','CZ失敗','CZ失敗','CZ失敗'].join(' → '), at:480, liquid:171, real:155, sectionDiff:null},
+  301:{events:['設定変更', ...Array(10).fill('CZ失敗'),'AT連チャン'].join(' → '), at:42, liquid:42, real:42, sectionDiff:null},
+  302:{events:'区間切断 → 有馬失敗', at:31, liquid:35, real:31, sectionDiff:null},
+  303:{events:'AT連チャン → CZ失敗 → CZ失敗 → CZ失敗', at:740, liquid:378, real:315, sectionDiff:null}
+};
+const fields = ['machine','time','rate','play','cz-liquid','cz-real','at-real','section-diff','hint','zone','events','dmm-text'];
+fields.push('dmm-current','dmm-prev-final','dmm-time','dmm-boundary');
+const realDate = '2026-12-06';
+const actual287 = {
+  time:'20:09', rate:'46', liquid:null, real:null, at:null, sectionDiff:null, play:'', hint:'', zone:'',
+  events:'', dmmLatest:true, dmmComplete:true, dmmCurrent:1, dmmPrevFinal:124, dmmTime:'20:09', dmmBoundary:'',
+  dmmText:$('dmm-real-data').textContent.trim()
+};
+const displayNumber = value => value === null || value === undefined ? '—' : value.toLocaleString('ja-JP');
+const signed = value => value > 0 ? '+' + displayNumber(value) : displayNumber(value);
+
+function rowKey(date, machine) { return date + '/' + machine; }
+function dayRows() {
+  const rows = new Map(publicSeed.map(row => [rowKey(row.date, row.machine), row]));
+  for (const row of data.summaries) rows.set(rowKey(row.date, row.machine), row);
+  return [...rows.values()];
+}
+function savedObservation(date, machine) {
+  if (demo) return demos[machine] ? {rate:'46', play:'open', hint:'', zone:'', time:DEMO_TIME, ...demos[machine]} : null;
+  return data.observations[rowKey(date, machine)] || (storeEdition && date === realDate && machine === 287 ? actual287 : null);
+}
+function tag(kind, text, className = '') {
+  const element = document.createElement(kind);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+function updateDates() {
+  const previous = $('public-date').value;
+  const dates = [...new Set(dayRows().map(row => row.date))].sort().reverse();
+  $('public-date').replaceChildren(...dates.map(date => new Option(date, date)));
+  $('public-date').value = dates.includes(previous) ? previous : dates[0];
+}
+function normalizeObs(form) {
+  const number = name => form(name) === '' ? null : Number(form(name));
+  return {time:form('time'), rate:form('rate'), play:form('play'), hint:form('hint'), zone:form('zone'), events:form('events'),
+    dmmText:form('dmm-text'), dmmLatest:$('dmm-latest').checked, dmmComplete:$('dmm-complete').checked,
+    dmmBoundary:form('dmm-boundary'), dmmReset:form('dmm-boundary') === 'reset' && $('dmm-complete').checked,
+    dmmGap:form('dmm-gap') === '1', dmmPrevFinal:number('dmm-prev-final'), dmmTime:form('dmm-time'),
+    dmmCurrent:number('dmm-current'), liquid:number('cz-liquid'), real:number('cz-real'),
+    at:number('at-real'), sectionDiff:number('section-diff')};
+}
+function status(id, message, error = false) {
+  $(id).textContent = message;
+  $(id).classList.toggle('error', error);
+}
+function preview() {
+  try {
+    const obs = normalizeObs(id => $(id).value);
+    const evaluated = evaluateObservation(withHistory(obs,$('judge-date').value,Number($('machine').value) || null));
+    const {state, matches, notes} = evaluated;
+    renderNumbers(evaluated,obs);
+    const summary = state.count !== null ? ['直近AT開始後の9〜13回域 ' + state.window + '回'] : [];
+    const result = matches.length ? '該当条件　' + matches.join('／') : '追加確認　' + (notes.join('／') || '該当なし');
+    $('preview').replaceChildren(...summary.map(line => tag('p',line)),tag('p',result));
+    $('preview').classList.remove('error');
+  } catch (error) {
+    $('preview').textContent = error.message;
+    $('preview').classList.add('error');
+    renderNumbersError(error.message);
+  }
+}
+function previewDmm() {
+  const wrap = $('dmm-table-wrap');
+  try {
+    const rows = parseDmmRows($('dmm-text').value);
+    const view = dmmHistory(rows);
+    $('dmm-summary').classList.remove('error');
+    wrap.hidden = !rows.length;
+    $('dmm-table').replaceChildren(...rows.map(row => {
+      const tr = tag('tr','');
+      for (const key of ['number','start','payout','type','time']) tr.append(tag('td',row[key] ?? '—'));
+      return tr;
+    }));
+    if (!view.latest) {
+      $('dmm-summary').textContent = 'スクショを読み取ると、最新の当たりと、その後に並ぶRB件数を表示します。';
+      return;
+    }
+    const summary = [
+      rows.length + '行',
+      '最新行 ' + (view.latest.time || '時刻不明') + ' ' + view.latest.type,
+      view.lastBB < 0 ? '直近BBが画像範囲外。表示中のRB ' + view.visibleRB + '件' : '直近BB以降のRB ' + view.visibleRB + '件（画面内）'
+    ];
+    if ($('dmm-current').value !== '') summary.push('現在スタート ' + $('dmm-current').value + 'G');
+    const checks = ['履歴のスタートと現在のスタートは別項目です。'];
+    if (view.flaggedGap || view.reverseOrder) checks.unshift('並び順かBB番号に飛びがあります。元の画面を確認してください。');
+    if (rows.some(row => row.time === null || row.start === null || row.payout === null)) checks.push('—の箇所は読み取り対象外または不明です。');
+    $('dmm-summary').replaceChildren(tag('p',summary.join(' ｜ ')),tag('p',checks.join(' ')));
+  } catch (error) {
+    wrap.hidden = true;
+    $('dmm-summary').textContent = error.message;
+    $('dmm-summary').classList.add('error');
+  }
+}
+function putDmm(text, {start = null, latest = false, complete = false, gap = false, prevFinal, time} = {}) {
+  $('dmm-text').value = text;
+  attachedExampleLoaded = false;
+  $('dmm-current').value = start ?? '';
+  $('dmm-latest').checked = latest;
+  $('dmm-complete').checked = complete;
+  $('dmm-gap').value = gap ? '1' : '';
+  if (prevFinal !== undefined) $('dmm-prev-final').value = prevFinal ?? '';
+  if (time !== undefined) $('dmm-time').value = time ?? '';
+  dirtyForm.value = true;
+  previewDmm();
+  preview();
+}
+function dmmDraft() {
+  return data.dmmDrafts[$('judge-date').value] || [];
+}
+function renderDmmQueue() {
+  const scans = demo ? [] : dmmDraft();
+  const groups = mergeDmmScans(scans);
+  const metadata = scans.filter(scan => scan.machine != null);
+  const metaText = metadata.map(scan => scan.machine + '番台' + (scan.date ? ' ' + scan.date : '') +
+    (scan.time ? ' ' + scan.time : '') + (scan.start != null ? ' 現在スタート' + scan.start + 'G' : '')).join('／');
+  const container = $('dmm-groups');
+  container.replaceChildren();
+  $('clear-dmm').hidden = !scans.length;
+  if (!scans.length) {
+    status('dmm-queue-status','');
+    return;
+  }
+  status('dmm-queue-status','読み取り済み ' + scans.length + '枚 ｜ 履歴 ' + groups.length + '組' + (metaText ? ' ｜ ' + metaText : ''));
+  for (const [index,group] of groups.entries()) {
+    const info = dmmGroupMetadata(scans,groups,group);
+    const machine = info?.machine ?? group.machine;
+    const latest = dmmHistory(group.rows).latest;
+    const card = tag('div','','dmm-group');
+    const details = tag('div','');
+    details.append(tag('h3',(machine ? machine + '番台' : '台番号未確認 ' + (index+1)) + ' ｜ ' + group.rows.length + '行' +
+      (latest?.time ? ' ｜ 先頭 ' + latest.time + ' ' + latest.type : '')));
+    details.append(tag('p',group.names.join('、'),'help'));
+    const button = tag('button','この履歴を反映');
+    button.type = 'button';
+    button.addEventListener('click',() => applyDmmGroup(group,info));
+    card.append(details,button);
+    container.append(card);
+  }
+}
+function applyDmmGroup(group, info) {
+  if (scanningDmm) return;
+  const date = info?.date ?? group.date;
+  const machine = info?.machine ?? group.machine;
+  if (date && date < $('judge-date').value) {
+    applyPastDayGroup(date,machine,group,info);
+    return;
+  }
+  if ((date && date !== $('judge-date').value) || (machine != null && $('machine').value && String(machine) !== String($('machine').value))) {
+    status('dmm-message','画像の台番号または日付と、編集中の台が違います。台・日付を選び直してください。',true);
+    return;
+  }
+  let current;
+  try {
+    current = parseDmmRows($('dmm-text').value);
+  } catch (error) {
+    status('dmm-message',error.message,true);
+    return;
+  }
+  const prepared = prepareDmmHistory(current,group.rows);
+  if (prepared.requiresReplacement && !window.confirm('表示中の履歴と重なる当たりが見つかりません。編集中の履歴を入れ替えますか？')) return;
+  if (machine && !$('machine').value) $('machine').value = machine;
+  const manualReadings = ['cz-liquid','cz-real','at-real','section-diff','play','hint','zone','events'].some(id => $(id).value !== '');
+  const useInfo = info && (!current.length || prepared.requiresReplacement || !$('dmm-current').value || (info.time && info.time >= $('time').value));
+  if (useInfo && !manualReadings && info.time) $('time').value = info.time;
+  const currentStart = prepared.preserveLatest ? $('dmm-current').value : '';
+  const latestChecked = Boolean(info) || (prepared.preserveLatest && $('dmm-latest').checked);
+  const sameBeginning = dmmRowsText(current.slice(-1)) === dmmRowsText(prepared.rows.slice(-1));
+  const hasGap = group.gap || (!prepared.requiresReplacement && $('dmm-gap').value === '1');
+  putDmm(dmmRowsText(prepared.rows),{start:useInfo && info.start != null ? info.start : currentStart, latest:latestChecked,
+    complete:Boolean(info) || (sameBeginning && $('dmm-complete').checked), gap:hasGap,
+    prevFinal:useInfo && info.prevFinalStart != null ? info.prevFinalStart : undefined,
+    time:useInfo && info.time ? info.time : undefined});
+  status('dmm-message',prepared.rows.length + '行を反映しました。' +
+    (info ? ' 台番号とBB／RB合計が一致しました。' : ' 台番号・日付は元画像で確認してください。') +
+    (group.gap ? ' 履歴途中の行抜けを確認してください。' : ''),Boolean(group.gap));
+}
+function applyPastDayGroup(date, machine, group, info) {
+  const target = machine ?? (Number($('machine').value) || null);
+  if (!target || (machine != null && $('machine').value && String(machine) !== String($('machine').value))) {
+    status('dmm-message',date + 'の履歴です。台番号を確認してから反映してください。',true);
+    return;
+  }
+  try {
+    const saved = savePastDayHistory(date,target,group.rows,info);
+    if (!saved) return;
+    status('dmm-message',date + 'の履歴' + saved.rows + '行を' + target + '番台の前の日として保存しました。' +
+      (info ? ' BB／RB合計が一致しました。' : ' その日の最初の当たりまで揃っているか確認してください。') +
+      (saved.stored ? '' : ' ブラウザを閉じると消えます。'),!saved.stored);
+    renderPastDays($('judge-date').value,target);
+    preview();
+    board();
+  } catch (error) {
+    status('dmm-message',error.message,true);
+  }
+}
+window.receiveDmmScan = result => {
+  scanningDmm = false;
+  $('read-dmm').disabled = !nativeOCR;
+  if (result.cancelled) {
+    status('dmm-message','画像の選択を取り消しました。');
+    return;
+  }
+  const incoming = (result.scans || []).flatMap(normalizeScan);
+  const previous = dmmDraft();
+  const combined = collectDmmScans(previous,incoming);
+  const added = combined.length - previous.length;
+  const failed = incoming.filter(scan => scan.error);
+  const sourceError = failed.length === 1 ? failed[0].fileName + ' の読み取りに失敗。' + failed[0].error :
+    failed.length ? '読み取れなかった画像　' + failed.map(scan => scan.fileName).join('、') + '。' : '';
+  const stored = persist({...data,dmmDrafts:{...data.dmmDrafts,[$('judge-date').value]:combined}});
+  renderDmmQueue();
+  status('dmm-message',(added ? added + '枚を追加しました。反映する履歴を選べます。' :
+    !failed.length ? '同じ画像は重複登録しません。' : '') + ' ' + sourceError +
+    (!stored ? ' ブラウザを閉じると今回の追加分が消えます。' : ''),Boolean(failed.length || !stored));
+};
+function board() {
+  const date = $('judge-date').value;
+  const publicDate = $('public-date').value;
+  const listed = dayRows().filter(row => row.date === publicDate);
+  const baseByMachine = new Map(listed.map(row => [row.machine,row]));
+  const now = new Date();
+  const extra = Object.keys(data.observations).filter(key => key.startsWith(date + '/')).map(key => Number(key.split('/')[1]));
+  if (storeEdition && date === realDate) extra.push(287);
+  const numbers = new Set([...baseByMachine.keys(), ...(demo ? Object.keys(demos).map(Number) : extra)]);
+  const rows = [...numbers].map(machine => {
+    const obs = savedObservation(date,machine);
+    return {machine, report:baseByMachine.get(machine), obs, result:classify(withHistory(obs,date,machine),date,now,demo)};
+  }).sort((first, second) => first.result.rank - second.result.rank || first.machine - second.machine);
+  const sources = [...new Set(listed.map(row => row.source))];
+  $('listed').textContent = listed.length + '台';
+  $('hit-label').textContent = !demo && date < jstClock(now).date ? '過去の条件一致' : '条件一致';
+  $('hits').textContent = rows.filter(row => row.result.rank <= 1).length + '台';
+  $('seen').textContent = rows.filter(row => row.obs).length + '件';
+  $('public-meta').textContent = publicDate ? publicDate + ' の日別実績｜' + sources.join('・') :
+    '日別表はまだ取り込んでいません。台番号を追加して、スクショから履歴を読み取れます。';
+  $('missing').hidden = rows.some(row => row.obs);
+  $('missing').textContent = 'この判定日の台の観測は未入力です。日別集計からはCZ失敗の順序や穢れ解放を確認できないため、全台を未判定と表示しています。';
+  $('machines').replaceChildren(...rows.map(({machine,report,obs,result}) => {
+    const tr = tag('tr','',loadedMachine === machine ? 'active' : '');
+    const idCell = tag('td','');
+    const button = tag('button',String(machine),'num-button');
+    button.type = 'button';
+    button.setAttribute('aria-label',machine+'番台の観測を編集');
+    button.addEventListener('click', () => {
+      if (loadEditor(machine)) $('editor').scrollIntoView({block:'start'});
+    });
+    idCell.append(button);
+    const condition = tag('td','');
+    condition.append(tag('span',result.label,'pill ' + (result.rank <= 1 ? 'match' : result.rank === 2 ? 'check' : '')));
+    if (obs) condition.append(tag('div',obs.time + (obs.rate ? ' ｜ ' + obs.rate + '枚貸し' : ''),'muted'));
+    const detail = tag('td',(result.matches.length ? [...result.matches, ...result.notes.slice(0,1)] : result.notes.slice(0,2)).join('／') || '—','reason');
+    const gCell = tag('td',displayNumber(report?.g),'n');
+    if (report?.bb != null || report?.rb != null) gCell.append(tag('div','BB ' + displayNumber(report.bb) + ' / RB ' + displayNumber(report.rb),'muted'));
+    const guess = obs ? predictionDisplay(result.state,result.timeline) : {skips:'—',points:'—',games:'—'};
+    tr.append(idCell,gCell,tag('td',signed(report?.diff),'n ' + (report?.diff > 0 ? 'plus' : report?.diff < 0 ? 'minus' : '')),
+      tag('td',guess.skips,'n'),tag('td',guess.points,'n'),tag('td',guess.games,'n'),condition,detail);
+    return tr;
+  }));
+}
+function loadEditor(machine, ignoreDirty = false) {
+  if (scanningDmm) {
+    status('dmm-message','読み取りが終わってから台を切り替えてください。',true);
+    return false;
+  }
+  if (!ignoreDirty && dirtyForm.value && !window.confirm('未保存の入力を破棄して台を切り替えますか？')) return false;
+  const date = $('judge-date').value;
+  const obs = savedObservation(date,machine);
+  const latestReportForMachine = dayRows().filter(row => row.machine === machine && row.date <= date).sort((a,b) => b.date.localeCompare(a.date))[0];
+  const now = jstClock();
+  const values = {
+    machine:machine || '', time:obs?.time || (date === now.date ? now.time : ''),
+    rate:obs?.rate ?? latestReportForMachine?.rate ?? '', play:obs?.play ?? '', hint:obs?.hint ?? '', zone:obs?.zone ?? '',
+    'cz-liquid':obs?.liquid ?? '', 'cz-real':obs?.real ?? '', 'at-real':obs?.at ?? '', 'section-diff':obs?.sectionDiff ?? '',
+    events:obs?.events ?? '', 'dmm-text':obs?.dmmText ?? '', 'dmm-current':obs?.dmmCurrent ?? '',
+    'dmm-prev-final':obs?.dmmPrevFinal ?? '', 'dmm-time':obs?.dmmTime ?? '',
+    'dmm-boundary':obs?.dmmReset ? 'reset' : obs?.dmmBoundary ?? ''
+  };
+  for (const name of fields) $(name).value = values[name];
+  $('dmm-latest').checked = Boolean(obs?.dmmLatest);
+  $('dmm-complete').checked = Boolean(obs?.dmmComplete || obs?.dmmReset);
+  $('dmm-gap').value = obs?.dmmGap ? '1' : '';
+  attachedExampleLoaded = false;
+  loadedMachine = machine;
+  dirtyForm.value = false;
+  $('editor-title').textContent = machine ? machine + '番台の観測' : '台の観測を入力';
+  status('saved',demo ? 'デモの履歴です。通常モードに戻すと実際の観測を保存できます。' : '');
+  status('dmm-message','');
+  renderDmmQueue();
+  renderPastDays(date,machine);
+  if (obs === actual287) {
+    $('dmm-details').open = true;
+    status('dmm-message','当日集計BB34・RB14と、重複を除いた履歴48行が一致。台データオンラインの更新は20:09。');
+  }
+  previewDmm();
+  preview();
+  board();
+  return true;
+}
+for (const token of TOKENS) {
+  const button = tag('button',token);
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    const before = $('events').value.trim();
+    $('events').value = before ? before + ' → ' + token : token;
+    dirtyForm.value = true;
+    preview();
+  });
+  $('event-buttons').append(button);
+}
+$('observation').addEventListener('input', event => {
+  dirtyForm.value = true;
+  if (event.target.id === 'dmm-text') {
+    $('dmm-latest').checked = false;
+    $('dmm-complete').checked = false;
+    $('dmm-gap').value = '';
+    previewDmm();
+  }
+  if (event.target.id === 'dmm-current') previewDmm();
+  preview();
+});
+$('now').addEventListener('click', () => {
+  const clock = jstClock();
+  if ($('judge-date').value !== clock.date) {
+    status('saved','判定日を今日にすると現在時刻を入力できます。',true);
+    return;
+  }
+  $('time').value = clock.time;
+  dirtyForm.value = true;
+});
+$('observation').addEventListener('submit', event => {
+  event.preventDefault();
+  if (demo || scanningDmm) return;
+  try {
+    const machine = Number($('machine').value);
+    const date = $('judge-date').value;
+    if (!date || !$('judge-date').checkValidity()) throw new Error('判定日を確認してください');
+    const obs = normalizeObs(id => $(id).value);
+    if (attachedExampleLoaded && !obs.dmmLatest) {
+      throw new Error('添付例には台番号が写っていません。台番号を確認した実画像を読み取るか、例の表を消してから保存してください。');
+    }
+    if (Date.parse(date + 'T' + obs.time + ':00+09:00') > Date.now()) throw new Error('観測時刻が未来です');
+    evaluateObservation(obs);
+    const key = rowKey(date,machine);
+    const stored = persist({...data,observations:{...data.observations,[key]:obs}});
+    loadEditor(machine,true);
+    status('saved',stored ? date + ' ' + obs.time + ' の観測を保存しました。' : 'この画面に反映しました。ブラウザの保存が使えないため、閉じると入力が消えます。',!stored);
+  } catch (error) { status('saved',error.message,true); }
+});
+let currentJudge = $('judge-date').value;
+$('judge-date').addEventListener('change', () => {
+  if (!$('judge-date').checkValidity() || !loadEditor(loadedMachine)) {
+    $('judge-date').value = currentJudge;
+    return;
+  }
+  currentJudge = $('judge-date').value;
+});
+$('public-date').addEventListener('change',board);
+$('jump-dmm').addEventListener('click', () => {
+  $('dmm-details').open = true;
+  $('dmm-details').scrollIntoView({block:'center'});
+});
+$('read-dmm').disabled = !nativeOCR;
+$('dmm-drop').hidden = !macOCR;
+$('paste-dmm').hidden = !macOCR;
+$('dmm-availability').textContent = macOCR ?
+  'ファイル選択では⌘キーを押しながら複数選択できます。1枚ずつでも、同じ判定日の読み取り結果に追加されます。' :
+  nativeOCR ? 'スクショはこの端末の中で読み取り、どこにも送りません。複数枚まとめて選べます。初回だけ準備に少し時間がかかります（Wi-Fi推奨）。' :
+  '画像の読み取りはMacアプリで利用できます。このHTMLでは当たり履歴をテキストで貼り付けられます。';
+// 公開版の読み取り中の経過（準備中・何枚目か）を表示する
+window.dmmScanProgress = message => {
+  if (scanningDmm) status('dmm-message',message);
+};
+function beginDmmScan(message) {
+  if (!nativeOCR || scanningDmm || demo) return false;
+  scanningDmm = true;
+  $('read-dmm').disabled = true;
+  status('dmm-message',message);
+  return true;
+}
+$('read-dmm').addEventListener('click', () => {
+  if (nativeOCR?.chooseFiles) {
+    // 公開版: ファイル選択（スマホは写真の選択）を開く。取り消したときは読み取り中にしない
+    if (!scanningDmm && !demo) nativeOCR.chooseFiles(scanDmmFiles);
+    return;
+  }
+  if (beginDmmScan('追加する画像を選択してください。')) nativeOCR.postMessage('open');
+});
+$('paste-dmm').addEventListener('click', () => {
+  if (beginDmmScan('コピーした画像を読み取り中です。')) nativeOCR.postMessage('paste');
+});
+async function scanDmmFiles(files) {
+  if (!files.length || !beginDmmScan(files.length + '枚を読み取り中です。')) return;
+  const readFile = (file,index) => new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(file.name + ' を開けませんでした。'));
+    reader.onload = () => resolve({name:file.name || '貼り付け画像 ' + (index+1),base64:String(reader.result).split(',')[1]});
+    if (file.size > 20_000_000) reject(new Error(file.name + ' は20MBを超えています。'));
+    else reader.readAsDataURL(file);
+  });
+  const entries = await Promise.allSettled(files.map(readFile));
+  const images = entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value);
+  const errors = entries.filter(entry => entry.status === 'rejected').map(entry => ({fileName:'画像',error:entry.reason.message}));
+  if (images.length) nativeOCR.postMessage({images,errors});
+  else window.receiveDmmScan({scans:errors});
+}
+const dropZone = $('dmm-drop');
+dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', event => {
+  event.preventDefault();
+  dropZone.classList.remove('dragover');
+  scanDmmFiles(Array.from(event.dataTransfer.files));
+});
+dropZone.addEventListener('paste', event => {
+  const images = Array.from(event.clipboardData.files);
+  if (!images.length) return;
+  event.preventDefault();
+  scanDmmFiles(images);
+});
+$('clear-dmm').addEventListener('click', () => {
+  if (scanningDmm || !window.confirm('この判定日に追加した画像の読み取り結果をクリアしますか？')) return;
+  const drafts = {...data.dmmDrafts};
+  delete drafts[$('judge-date').value];
+  persist({...data,dmmDrafts:drafts});
+  renderDmmQueue();
+  status('dmm-message','追加した画像の読み取り結果をクリアしました。');
+});
+$('dmm-example')?.addEventListener('click', () => {
+  if (scanningDmm) return;
+  if ($('dmm-text').value.trim() && !window.confirm('表示中の履歴表を添付例で置き換えますか？')) return;
+  putDmm($('dmm-sample').textContent.trim());
+  attachedExampleLoaded = true;
+  status('dmm-message','2026-12-06の添付画像から取得。台番号と現在スタートは画像にありません。');
+});
+$('dmm-real')?.addEventListener('click', () => {
+  if (scanningDmm) return;
+  if (dirtyForm.value && !window.confirm('未保存の入力を破棄して287番台を表示しますか？')) return;
+  if (demo) $('demo').click();
+  $('judge-date').value = realDate;
+  currentJudge = realDate;
+  loadEditor(287,true);
+});
+$('add').addEventListener('click', () => {
+  if (loadEditor(null)) {
+    $('editor').scrollIntoView({block:'start'});
+    $('machine').focus({preventScroll:true});
+  }
+});
+$('demo').addEventListener('click', () => {
+  if (scanningDmm) return;
+  if (dirtyForm.value && !window.confirm('未保存の入力を破棄して表示を切り替えますか？')) return;
+  demo = !demo;
+  $('demo').setAttribute('aria-pressed',String(demo));
+  $('demo').textContent = demo ? '実データの判定へ戻る' : '架空の履歴で試す';
+  $('demo-note').hidden = !demo;
+  $('save').disabled = demo;
+  loadEditor(demo ? 287 : null,true);
+});
+$('import').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    const date = $('import-date').value;
+    const source = $('import-source').value.trim();
+    if (!source) throw new Error('出典名またはページURLを入力してください');
+    const records = parseSummary($('paste').value,date,source,$('import-rate').value);
+    const map = new Map(data.summaries.map(row => [rowKey(row.date,row.machine),row]));
+    for (const row of records) map.set(rowKey(date,row.machine),row);
+    const stored = persist({...data,summaries:[...map.values()]});
+    updateDates();
+    $('public-date').value = date;
+    board();
+    status('import-status',records.length + '台分を反映しました。' + (stored ? '' : ' このブラウザでは閉じると取り込み内容が消えます。'),!stored);
+  } catch (error) { status('import-status',error.message,true); }
+});
+updateDates();
+loadEditor(null,true);
+setInterval(board,60_000);
+</script>
+</body>
+</html>
